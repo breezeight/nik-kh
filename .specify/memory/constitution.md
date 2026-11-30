@@ -41,9 +41,15 @@ The published site is personal and MUST NOT be reachable without authentication.
 - Secrets (API tokens, account IDs) MUST live in GitHub secrets or local environment variables,
   never in the repository or in chat transcripts. Tokens MUST carry only the permissions their
   job needs.
+- Pages MAY link to or name the author's own company work (for example an issue in the company
+  tracker) as an *application reference*: the real-world case in which the topic is being learned
+  or applied. They MUST NOT reproduce confidential content from that work. Briefs, requirements,
+  customer names and data, and internal code stay in the company's own tools. A reference is an
+  identifier, a title and a link.
 
 Rationale: the content mixes notes that are not meant to be public; one unprotected deploy is
-enough to leak them.
+enough to leak them. Naming the company case a note came from is useful context and stays within
+the same private boundary, as long as no confidential content is copied.
 
 ### IV. Reproducible, Minimal Tooling
 
@@ -110,4 +116,4 @@ narrative, and narrative free of exhaustive detail.
 - Plans and reviews MUST check compliance with these principles; deviations MUST be recorded in
   the plan's complexity tracking with a justification.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-28
+**Version**: 1.1.1 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-30

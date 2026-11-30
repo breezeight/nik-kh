@@ -20,6 +20,17 @@ Index pages list each linked page with its title and a one-line abstract, writte
 - Wikilinks (`[[Page]]`) or embeds (`![[image.png]]`) — not rendered.
 - Absolute site URLs for internal pages.
 
+### Links to company work
+
+A page may link to the author's company work (for example an issue in the company tracker) as an
+*application reference*: the real-world case in which the topic is being learned or applied. This
+is allowed by the constitution (Principle III).
+
+- Write the identifier, the title and the link, for example `ADAIAD-78: <title>` with its URL.
+- Do not copy the brief, requirements, customer names or data, or internal code into the page.
+  Describe the topic in general terms and leave the company specifics in the company's tool.
+- Put it in the page's References section or in a short "Application" note, not in the front matter.
+
 ### Checking links
 
 `just check` builds the site and reports links whose target page or anchor does not exist. Run it after moving or renaming files.
