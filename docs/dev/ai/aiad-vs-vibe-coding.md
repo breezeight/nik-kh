@@ -174,3 +174,4 @@ That's a step toward:
 * [Cursor Custom Agents](https://docs.cursor.com/agent)  
 * [Windsurf Cascade and Workflows](https://docs.windsurf.com/windsurf/cascade/cascade)  
 * [Community plugin marketplace](https://github.com/ccplugins/marketplace) — ccplugins
+* [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](../git/git-multi-repo-sync-explanation.md) — keeping private specs in sync with a customer-facing repo

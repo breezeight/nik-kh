@@ -283,7 +283,9 @@ nav:
     - Pitchtarget Codebase: dev/pitchtarget_codebase.md
   - Utilities & Scripts:
     - Bash: dev/bash.md
-    - Git: dev/git_index.md
+    - Git:
+      - Index: dev/git_index.md
+      - Multi-Repo Sync Explanation: dev/git/git-multi-repo-sync-explanation.md
     - Regex: regex.md
     - Tags: tags.md
     - Reor Note Taking: reor_note_takiing.md
