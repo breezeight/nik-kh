@@ -29,8 +29,9 @@ it is not a benchmark.
 > [!NOTE]
 > **Status of this page.** It is a conceptual overview written before any hands-on test. Statements
 > about how a tool behaves with worktrees, rebase, squash merge and cherry-pick are marked
-> *expected* and must be verified in a sandbox repository before relying on them. Update the page
-> with the commands that actually worked.
+> *expected* and must be verified in a sandbox repository before relying on them. The test
+> sequence and the results observed so far are in
+> [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
 ## The shape of the problem
 
@@ -196,3 +197,4 @@ For the context of spec-driven AI development this work serves, see
 - [git-filter-repo](https://github.com/newren/git-filter-repo)
 - [Copybara](https://github.com/google/copybara)
 - [AI-Assisted Development (AIAD) VS Vibe coding](../ai/aiad-vs-vibe-coding.md)
+- [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)

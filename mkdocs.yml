@@ -286,6 +286,7 @@ nav:
     - Git:
       - Index: dev/git_index.md
       - Multi-Repo Sync Explanation: dev/git/git-multi-repo-sync-explanation.md
+      - Multi-Repo Sync Test Protocol: dev/git/git-multi-repo-sync-test-protocol-reference.md
     - Regex: regex.md
     - Tags: tags.md
     - Reor Note Taking: reor_note_takiing.md
