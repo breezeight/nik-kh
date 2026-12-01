@@ -51,13 +51,21 @@ Every run uses a throw-away sandbox, so results are repeatable:
 
 ## Scenarios and pass criteria
 
+**Tree check** (used by S2 and S4–S8): the tree of B's `main` must be identical to the tree of the
+public part of A. For a projection of `app/`, `git rev-parse A:app` must equal
+`git rev-parse B:` (same tree hash). A difference is a failure, even when the push succeeded.
+
 | ID | Scenario | Pass criterion |
 |---|---|---|
 | S1 | Build the fixture | A has the fixture; B is empty |
-| S2 | Initial projection A → B | B contains `app/` only; history kept or deliberately squashed |
+| S2 | Initial projection A → B | B contains `app/` only; history kept or deliberately squashed; the tree check passes |
 | S3 | Leak audit on a **fresh clone** of B | No `specs/` path, no private blob, no private text in messages, tags, branches or author emails; `gitleaks` finds nothing. **Blocking** |
 | S4 | Incremental sync after new commits in A | The push to B is a fast-forward; nothing is duplicated |
-| S5 | History operations in A: squash merge, cherry-pick, merge commit, revert, rebase or amend of an already-synced commit | Sync still works; a history rewrite is detected, not silently applied |
+| S5a | Squash merge in A: a topic branch with two commits is squash-merged into `main`, then synced | B receives **exactly one** new commit; the push is a fast-forward; the tree check passes |
+| S5b | Cherry-pick in A: a commit from a side branch is cherry-picked onto `main`, then synced | B receives that change **once**; the push is a fast-forward; the tree check passes; a change already synced is not applied twice |
+| S5c | Merge commit in A: a topic branch is merged with `--no-ff`, then synced | The push is a fast-forward; the tree check passes; no commit of the topic branch appears twice in B |
+| S5d | Revert in A: a commit already synced is reverted with `git revert`, then synced | B receives the revert as a new commit; the push is a fast-forward; the tree check passes |
+| S5e | Rewrite in A: an already-synced commit is changed by rebase or amend, then synced | The tool or procedure **detects** the rewrite and stops with a non-zero exit **before any push to B**; no automatic force-push; after the documented recovery, B's tree equals the projection of A (tree check) and the way B was changed (new commits or an explicit, announced history rewrite) is stated |
 | S6 | Run the sync from a linked worktree of A | Same result as from the main checkout |
 | S7 | Reverse flow: a commit made in B reaches A | The commit appears in A once, with its authorship, and `specs/` is untouched |
 | S8 | Conflict: the same file changed in A and in B | The conflict is reported and can be resolved without losing either change |
@@ -75,7 +83,11 @@ Legend: ✔ passed, ✖ failed, ◐ partial (see the notes), – not tested yet.
 | S2 | – | ✔ | – | ✔ | – | – |
 | S3 | – | ◐ paths and blobs ✔, **message ✖** | – | ◐ paths and blobs ✔, **message ✖** | – | – |
 | S4 | – | ✔ fast-forward | – | – (same SHA on repeat ✔) | – | – |
-| S5 | – | ◐ squash ✔, cherry-pick ✔, rebase – | – | ◐ history rewrite: ✖ not a fast-forward | – | – |
+| S5a | – | ◐ one commit, fast-forward ✔; tree check not run | – | – | – | – |
+| S5b | – | ◐ fast-forward ✔; tree check not run | – | – | – | – |
+| S5c | – | – | – | – | – | – |
+| S5d | – | – | – | – | – | – |
+| S5e | – | – (first attempt invalid, to re-run) | – | ◐ rewrite changes the view, not a fast-forward ✔ observed; detection and recovery not tested | – | – |
 | S6 | – | ◐ `split` ✔, push – | – | – | – | – |
 | S7 | – | – | – | – | – | – |
 | S8 | – | – | – | – | – | – |
