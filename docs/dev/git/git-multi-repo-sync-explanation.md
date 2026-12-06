@@ -27,11 +27,11 @@ It does not give step-by-step setup instructions for a tool (those belong in a h
 it is not a benchmark.
 
 > [!NOTE]
-> **Status of this page.** It is a conceptual overview written before any hands-on test. Statements
-> about how a tool behaves with worktrees, rebase, squash merge and cherry-pick are marked
-> *expected* and must be verified in a sandbox repository before relying on them. The test
-> sequence and the results observed so far are in
-> [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
+> **Status of this page.** The concepts below were written first and then checked in a sandbox. The
+> test sequence and every observed result are in
+> [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md),
+> with one how-to page per tool. Where a result contradicts a first expectation, the text here says so.
+> Not tested: an interrupted sync, the authentication of `josh-proxy`, and 5000-commit runs of Copybara.
 
 ## The shape of the problem
 
@@ -96,8 +96,12 @@ selection defines a view; the view's history is computed deterministically from 
 
 - Direction: both. Because the filter is deterministic, pushing to the view maps back to the
   original, so A and B can be kept aligned without markers.
-- Cost: it needs the `josh-proxy` server (or the `josh-filter` command line) to be run and kept
-  available.
+- Cost: `josh-proxy` is a **server** that must be hosted, secured and kept running, and it holds a
+  full mirror of the private repository. It is optional: `josh-filter` on the command line projects
+  one way and, with `--reverse`, brings changes back, but a reverse applied after both sides
+  changed can silently lose a commit. The two modes have their own how-to pages:
+  [josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md) and
+  [josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md).
 - Fit: monorepo ↔ several public projections, when two-way flow is really needed.
 
 ### `git filter-repo`
@@ -134,11 +138,23 @@ file (`copy.bara.sky`): an origin, a destination, path filters and transformatio
 | `git filter-repo` | Rewrites it | One-off | No | Removes data from history | Changes every SHA |
 | Copybara | Optional | One-way per workflow | No | Fine control of what is exposed | Configuration language to learn |
 
-How each tool behaves with **worktrees, rebase, squash merge and cherry-pick** is *expected* to
-depend on whether it identifies commits by content, by SHA or by a recorded label (Copybara and
-subtree rely on markers; Josh recomputes from the filter). Rewriting history in the host
-repository (rebase, squash) is the most likely thing to break a marker-based tool. This is the
-first thing to test.
+What the tests showed, beyond the table:
+
+- **Content filtering is not sanitizing.** Josh, `git subtree` and `git-subrepo` copy commit messages,
+  author emails and old file versions unchanged. Only `git filter-repo` (mailmap, text replacement, message
+  callback) and Copybara (`authoring`, `metadata.scrubber`, `core.replace`) produced a B with no private
+  text, one author identity and no secret in history.
+- **Squash, cherry-pick and revert were harmless** everywhere. Flattening differs on merge commits:
+  `git-subrepo` and Copybara did not keep the commits of a merged topic branch.
+- **Worktrees were not a problem.** A submodule needs `git submodule update --init` in each worktree;
+  `git filter-repo` never runs in A at all.
+- **A rewrite of already-synced history** was detected by `git subtree` and `git-subrepo`, refused by Git
+  for Josh and `git filter-repo`, and **not detected at all by Copybara**, which re-exported the whole
+  history onto B.
+- **Two-way flow is where each tool hurts**: Josh `--reverse` can drop an unsynced commit, Copybara
+  `import` can overwrite it, `git subtree` needs `--rejoin` and duplicates history in A, `git-subrepo`
+  loses the customer's attribution, and `git filter-repo` cannot take a commit back without it returning
+  under a new SHA.
 
 ## Where private data can leak
 
@@ -173,11 +189,25 @@ A sync is safe to repeat if it knows the last point it reached.
 
 ## Choosing
 
-- B is a curated, public-facing projection of A, one-way: **Copybara**.
-- A mounts B and adds private material: **submodule** (private A, public B) or **subtree**.
-- Two-way flow between a monorepo and several projections, with the operational cost accepted:
-  **Josh**.
-- First creation of B from an existing A, or cleaning: **`git filter-repo`**, once.
+The choice follows from three questions: must B be free of private text (S3), do people outside the
+company push to B, and must a change to code and specifications be atomic.
+
+- **Customers push to B and atomic changes across code and specifications are not needed:** use the
+  other shape. Keep the code in B and mount B in the private repository as a **submodule**. Nothing is
+  copied, B knows nothing about A, customer commits stay in B and A only records a pointer. The price is
+  that a change touching both is two commits in two repositories.
+- **A projection is needed (A is a superset, B a filtered copy):**
+  - if messages, emails and secrets must not reach B, only **Copybara** and **`git filter-repo`** can
+    guarantee it. `git filter-repo` is the simplest and fastest (0.8 s on 5000 commits) but is one-way: a
+    commit made in B cannot come back without changing SHA. **Copybara** supports both directions but needs
+    guards against a rewrite of A, against `import` overwriting, and it is slow on long histories.
+  - if the discipline "no private text in the messages of commits that touch `app/`, no secret in `app/`"
+    is acceptable, **Josh** (`josh-filter` in a job, `--reverse` with a guard) is fast and has the cleanest
+    two-way behaviour. `josh-proxy` adds a server to host and secure; it is only needed when customers must
+    push straight into a view.
+- **Not recommended from these tests:** `git subtree` (a slow first split; `--rejoin` duplicates history
+  in A) and `git-subrepo` (a metadata commit in A on every sync, attribution lost on pull, and over 8
+  minutes for a first push on 5000 commits).
 
 ## Application
 
@@ -198,3 +228,10 @@ For the context of spec-driven AI development this work serves, see
 - [Copybara](https://github.com/google/copybara)
 - [AI-Assisted Development (AIAD) VS Vibe coding](../ai/aiad-vs-vibe-coding.md)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
+- [How to Sync a Private Repo and a Public Repo with git subtree](git-multi-repo-sync-subtree-howto.md)
+- [How to Sync a Private Repo and a Public Repo with git-subrepo](git-multi-repo-sync-subrepo-howto.md)
+- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [How to Sync a Private Repo and a Public Repo with josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md)
+- [How to Publish a Sanitized Projection of a Private Repo with git filter-repo](git-multi-repo-sync-filter-repo-howto.md)
+- [How to Sync a Private Repo and a Public Repo with Copybara](git-multi-repo-sync-copybara-howto.md)
+- [How to Keep a Private Repo and a Public Repo Separate with Git Submodules](git-multi-repo-sync-submodule-howto.md)

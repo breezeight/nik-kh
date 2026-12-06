@@ -33,7 +33,7 @@ Every run uses a throw-away sandbox, so results are repeatable:
 - an isolated Git configuration (`GIT_CONFIG_GLOBAL` pointing to a temporary file,
   `GIT_CONFIG_SYSTEM=/dev/null`) with commit signing off;
 - repositories created on the local file system (bare repository for B);
-- tool versions recorded at the top of each how-to page (Git 2.56 for the runs so far; Josh
+- tool versions recorded in each how-to page (Git 2.56 for the runs so far; Josh
   `26.05.08` from nixpkgs, run with `nix shell nixpkgs#josh`).
 
 ## Fixture
@@ -45,9 +45,8 @@ Every run uses a throw-away sandbox, so results are repeatable:
 | Metadata | a tag and a branch whose names are private; an author email that is not public |
 
 > [!NOTE]
-> The runs recorded so far used **fixture v0**: the first three commit kinds only, with no
-> secret-then-removed commit, no private tag or branch, and no private author email. Rows that
-> depend on the missing elements are marked partial until they are re-run on the full fixture.
+> All runs use **fixture v1** except submodules, which need a different shape (A mounts B), and the
+> first `git subtree` runs on plain `split`, redone here on v1.
 
 ## Scenarios and pass criteria
 
@@ -77,37 +76,61 @@ public part of A. For a projection of `app/`, `git rev-parse A:app` must equal
 
 Legend: ✔ passed, ✖ failed, ◐ partial (see the notes), – not tested yet.
 
-| ID | Submodule | `git subtree` | `git-subrepo` | Josh | `git filter-repo` | Copybara |
-|---|---|---|---|---|---|---|
-| S1 | – | ◐ fixture v0 | – | ◐ fixture v0 | – | – |
-| S2 | – | ✔ | – | ✔ | – | – |
-| S3 | – | ◐ paths and blobs ✔, **message ✖** | – | ◐ paths and blobs ✔, **message ✖** | – | – |
-| S4 | – | ✔ fast-forward | – | – (same SHA on repeat ✔) | – | – |
-| S5a | – | ◐ one commit, fast-forward ✔; tree check not run | – | – | – | – |
-| S5b | – | ◐ fast-forward ✔; tree check not run | – | – | – | – |
-| S5c | – | – | – | – | – | – |
-| S5d | – | – | – | – | – | – |
-| S5e | – | – (first attempt invalid, to re-run) | – | ◐ rewrite changes the view, not a fast-forward ✔ observed; detection and recovery not tested | – | – |
-| S6 | – | ◐ `split` ✔, push – | – | – | – | – |
-| S7 | – | – | – | – | – | – |
-| S8 | – | – | – | – | – | – |
-| S9 | – | – | – | – | – | – |
-| S10 | – | – | – | – | – | – |
-| S11 | – | – | – | – | – | – |
+| ID | Submodule | `git subtree` | `git-subrepo` | Josh: `josh-filter` | Josh: `josh-proxy` | `git filter-repo` | Copybara |
+|---|---|---|---|---|---|---|---|
+| S1 | ◐ different shape: A mounts B | ✔ fixture v1 | ✔ v1 | ✔ v1 | ✔ same fixture | ✔ v1 | ✔ v1 |
+| S2 | n/a no projection, B is the source | ✔ | ✔ tree check ignores `.gitrepo` | ✔ | ✔ view served | ✔ | ✔ |
+| S3 | ✔ B knows nothing about A (by construction) | ✖ message, author email, secret in history | ✖ same three | ✖ same three | ✖ same three, plus every ref served | ✔ with path filter + mailmap + replace-text + message callback: 0 leaks | ◐ content, messages, author email and secret clean; `GitOrigin-RevId` labels expose private SHAs; committer email is the runner's |
+| S4 | ✔ pointer bump commit in A | ✔ fast-forward | ✔ (+1 metadata commit in A per push) | ✔ | – | ✔ full re-run, same SHAs, fast-forward | ✔ 2.2 s |
+| S5a | n/a | ✔ | ✔ | ✔ | – | ✔ | ✔ |
+| S5b | n/a | ✔ | ✔ | ✔ | – | ✔ | ✔ |
+| S5c | n/a | ✔ | ◐ topic commits not kept (+2, m1/m2 absent) | ✔ | – | ✔ | ◐ topic commits not kept (+2, m1/m2 absent) |
+| S5d | n/a | ✔ | ✔ | ✔ | – | ✔ | ✔ |
+| S5e | ◐ not reproduced: the local transport still served the old commit | ✔ detected by the tool: `fatal: branch 'pub' is not an ancestor`, exit 1, B untouched | ✔ detected: push exits 1 with recovery steps, B unchanged | ◐ Git refuses the push; Josh gives no warning (exit 0) | – | ◐ Git refuses the push; the tool detects nothing | ✖ **not detected**: exit 0, the whole rewritten history is re-exported onto B (5 duplicate commits) |
+| S6 | ✔ needs `git submodule update --init` in each worktree | ✔ | ✔ (tree not checked) | ✔ | – | ✔ runs on a fresh clone; the change syncs after merge | n/a reads the origin by URL |
+| S7 | ✔ bump the pointer; the commit stays in B with its author | ◐ only with `--rejoin` (plain `split`: "refusing to merge unrelated histories") | ◐ works, but A gets one "git subrepo pull" commit by the puller: attribution lost | ✔ with `--reverse`, no server | ✔ | ◐ no native reverse; `git format-patch | git am --directory=app` keeps the author | ✔ `import` workflow started with `--last-rev` (not `--init-history`) |
+| S8 | ◐ two diverging pointers: merge reports a conflict (exit 1), resolved by hand | ✔ conflict reported by `subtree pull`, both edits kept | ✔ documented workflow (temporary worktree, `git subrepo commit`), both kept | ◐ a naive `--reverse` **silently loses** A's commit; B-space merge + guard keeps both | ✔ stale push refused, conflict resolved by the customer | – | ✖ default: **silent overwrite** (last writer wins), exit 0. With `merge_import = True`: conflict markers committed on A's `main`, exit 0 |
+| S9 | – | – | – | – | ◐ cache lost: same SHAs, push still works | ✔ stateless | ◐ label lost on the newest commit: next export still correct; `--last-rev` resumes |
+| S10 | n/a pointer, constant cost | ◐ 192 s first run; 191 s again without `--rejoin`; 0.8 s again with it (A grows from 5000 to 8341 commits) | ✖ first push over 480 s, aborted (it uses `git filter-branch`) | ✔ 2.5 s cold, 0.05 s after 1 commit | – | ✔ 0.8 s for a full run (always full) | ◐ 112 s for 200 migrated commits (0.56 s each), 2.2 s incremental; 5000 commits not measured |
+| S11 | ✔ no copy, no echo | ✔ with `--rejoin`: identical SHA | ✔ no new commit to push | ✔ identical SHA, no echo | ✔ identical SHA, no echo | ✖ the customer commit returns with a different SHA; plain push rejected | ✔ no echo commit in B (`export` exits 4 = nothing to do) |
 
 Notes on the observed results:
 
-- **Messages leak with both tools.** A mixed commit reaches B with its full message, including the
-  private ticket reference. Only the content is filtered. This fails the blocking criterion of S3
-  unless a message-rewriting step is added.
-- **A history rewrite in A changes every later SHA** of the projection, so the old B is no longer
-  an ancestor of the new projection. Josh showed it directly (view `a490fbb` became `b322d16`).
-  For subtree the rebase case must be re-run, because the first attempt did not apply the rewrite.
-- **Josh's two-way path** (S7, S8, S11) needs `josh-proxy`, a server, and has not been tested.
+- **Only two approaches pass the blocking S3 criterion**: `git filter-repo` (with a mailmap, a text
+  replacement and a message callback) and Copybara (with `authoring`, `metadata.scrubber` and
+  `core.replace`). Copybara still leaves its `GitOrigin-RevId` label, which names private SHAs. Josh,
+  `git subtree` and `git-subrepo` filter file content only: a private ticket in a message, an internal
+  author email and a secret committed and later removed reach B. Submodules pass by construction,
+  because B never contains anything from A.
+- **Two-way flow has a different hazard in each tool.** Josh `--reverse` silently drops A's unsynced
+  commit when both sides changed. Copybara `import` silently overwrites it (or, with `merge_import`,
+  commits conflict markers). `git subtree` needs `--rejoin`, which copies every `app/` commit into A
+  a second time. `git-subrepo` loses the customer's attribution. `git filter-repo` cannot bring a
+  commit back without it returning with a different SHA. Submodules avoid it all but A and B stay
+  separate repositories.
+- **History rewrites in A are detected by the tool only in `git subtree` and `git-subrepo`.** Josh and
+  `git filter-repo` rely on Git refusing the non-fast-forward push. Copybara re-exported the rewritten
+  history without a word.
+- **Cost:** on 5000 commits Josh took 2.5 s and `git filter-repo` 0.8 s; `git subtree split` about
+  190 s (0.8 s on later runs with `--rejoin`); `git-subrepo` did not finish its first push in 480 s;
+  Copybara needs about 0.56 s per migrated commit.
+- **`josh-proxy` is a server** and `--reverse` gives two-way flow without it; the proxy holds a full
+  mirror of A, serves every ref and its authentication was not tested. It accepts only an HTTP(S)
+  upstream.
+- **Not reproduced:** the submodule pointer left dangling by a rewrite of B (the local transport still
+  served the old commit, a hosting service would not), `git subtree split --rejoin` with a rewritten A
+  beyond the "not an ancestor" error, and an interrupted sync in any tool.
 
 ## References
 
 - [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md)
 - [Git subtree](https://github.com/git/git/tree/master/contrib/subtree)
+- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [How to Sync a Private Repo and a Public Repo with josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md)
+- [How to Sync a Private Repo and a Public Repo with git subtree](git-multi-repo-sync-subtree-howto.md)
+- [How to Sync a Private Repo and a Public Repo with git-subrepo](git-multi-repo-sync-subrepo-howto.md)
+- [How to Publish a Sanitized Projection of a Private Repo with git filter-repo](git-multi-repo-sync-filter-repo-howto.md)
+- [How to Sync a Private Repo and a Public Repo with Copybara](git-multi-repo-sync-copybara-howto.md)
+- [How to Keep a Private Repo and a Public Repo Separate with Git Submodules](git-multi-repo-sync-submodule-howto.md)
 - [Josh (Just One Single History)](https://github.com/josh-project/josh)
 - [Copybara](https://github.com/google/copybara)
