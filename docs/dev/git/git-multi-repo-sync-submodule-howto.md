@@ -796,6 +796,19 @@ $ git -C app branch --list
 > but not in `app/`. To create a branch and move onto it, run `git branch feature/x`, then
 > `git switch feature/x`.
 
+In `app/`, `feature/x` starts at the commit that A's current commit records for `app` (the one
+`git submodule status` shows), not at `main` of B and not at the current HEAD of `app/`. If `app/` has
+moved ahead of the pointer, the new branch is still at the older commit. To start from another commit,
+use one of these:
+
+```console
+$ git -C app branch -f feature/x main      # after git branch feature/x: move the branch
+$ git -C app switch -c feature/x main      # instead of git branch: create it in app/ directly
+```
+
+The second form does not need `submodule.propagateBranches`, but then A's `feature/x` is yours to
+create.
+
 Only creation is supported. `git switch` does **not** check out the branch inside `app/`:
 
 ```console
