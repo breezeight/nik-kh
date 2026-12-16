@@ -1,17 +1,17 @@
 ---
-title: "How to Sync a Private Repo and a Public Repo with josh-filter (no server)"
-description: "Tested command sequence for projecting a private repository into a public one with the josh-filter command line, one way and in reverse, with the observed output and the failures found."
-abstract: "Step-by-step commands, run in a sandbox, for one-way projection, incremental sync, history operations, the reverse flow with --reverse (including its silent data-loss case), cost, and the leaks Josh does not stop. No server needed."
-type: howto
+title: "Git Multi-Repo Sync with josh-filter (no server): Commands and Results"
+description: "Record of the commands run for projecting a private repository into a public one with the josh-filter command line, one way and in reverse, with the observed output and the failures found."
+abstract: "Reference: the commands run in a sandbox for one-way projection, incremental sync, history operations, the reverse flow with --reverse (including its silent data-loss case), cost, and the leaks Josh does not stop. No server needed."
+type: reference
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Sync a Private Repo and a Public Repo with josh-filter (no server)
+# Git Multi-Repo Sync with josh-filter (no server): Commands and Results
 
 ## 📘 Purpose & Scope
 
-This page gives the commands, in order, to keep a private repository **A** (with `app/` and
+This page records the commands that were run, in order, to keep a private repository **A** (with `app/` and
 `specs/`) and a public repository **B** (with `app/` only) aligned with the
 [Josh](https://github.com/josh-project/josh) **command line**, `josh-filter`, together with what each
 command printed when it was run. Nothing here needs a server: it can run as a CI or scheduled job on
@@ -19,7 +19,7 @@ a machine that can read A. It follows the scenarios S1–S11 of
 [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
 The other way to use Josh, the `josh-proxy` **server**, is in
-[How to Sync a Private Repo and a Public Repo with josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md),
+[Git Multi-Repo Sync with josh-proxy (a server): Commands and Results](git-multi-repo-sync-josh-proxy-results-reference.md),
 which builds on the fixture and commands of this page. For why one tool or another, see
 [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md).
 
@@ -243,7 +243,7 @@ Private branch and tag names did not reach B in these runs: `josh-filter` projec
 ## References
 
 - [Josh (Just One Single History)](https://github.com/josh-project/josh)
-- [How to Sync a Private Repo and a Public Repo with josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md)
+- [Git Multi-Repo Sync with josh-proxy (a server): Commands and Results](git-multi-repo-sync-josh-proxy-results-reference.md)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
 - [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md)
 - [gitleaks](https://github.com/gitleaks/gitleaks)

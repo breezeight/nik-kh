@@ -1,21 +1,21 @@
 ---
-title: "How to Sync a Private Repo and a Public Repo with josh-proxy (a server)"
-description: "Tested command sequence for serving a filtered view of a private repository with josh-proxy, so customers can clone and push, with the observed output and what the server adds in risk and operations."
-abstract: "Step-by-step commands, run in a sandbox, for running josh-proxy against an HTTP upstream, cloning the view, pushing back, handling a conflict, losing the cache, and the extra exposure (all refs, a mirror of the private repo, untested authentication)."
-type: howto
+title: "Git Multi-Repo Sync with josh-proxy (a server): Commands and Results"
+description: "Record of the commands run for serving a filtered view of a private repository with josh-proxy, so customers can clone and push, with the observed output and what the server adds in risk and operations."
+abstract: "Reference: the commands run in a sandbox for running josh-proxy against an HTTP upstream, cloning the view, pushing back, handling a conflict, losing the cache, and the extra exposure (all refs, a mirror of the private repo, untested authentication)."
+type: reference
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Sync a Private Repo and a Public Repo with josh-proxy (a server)
+# Git Multi-Repo Sync with josh-proxy (a server): Commands and Results
 
 ## 📘 Purpose & Scope
 
-This page gives the commands to serve a filtered view of the private repository **A** with
+This page records the commands that were run to serve a filtered view of the private repository **A** with
 `josh-proxy`, so that customer developers clone the view and push to it, and what each command
 printed when it was run. It covers only what is specific to the server. The fixture, the filter and
 the leak audit are in
-[How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md),
+[Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md),
 which also shows a way to do two-way flow **without** a server. Scenarios S7, S8, S9 and S11 of
 [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
@@ -29,7 +29,7 @@ which also shows a way to do two-way flow **without** a server. Scenarios S7, S8
 ## Prerequisites
 
 - Josh `26.05.08` (`josh-proxy`), from `nix shell nixpkgs#josh`, and the sandbox and fixture of the
-  [josh-filter page](git-multi-repo-sync-josh-filter-howto.md) (sections "Prerequisites" and 1).
+  [josh-filter page](git-multi-repo-sync-josh-filter-results-reference.md) (sections "Prerequisites" and 1).
 - A repository A that is **served over HTTP(S)**, see the next section.
 
 ## 1. Run the proxy
@@ -93,11 +93,11 @@ sync was not tested.
 | Upstream must be HTTP(S) | `file://` refused | Serve A over HTTP, as a hosting service does |
 
 The content, message, email and secret leaks of the
-[josh-filter page](git-multi-repo-sync-josh-filter-howto.md) apply here too: the view is the same.
+[josh-filter page](git-multi-repo-sync-josh-filter-results-reference.md) apply here too: the view is the same.
 
 ## References
 
 - [Josh (Just One Single History)](https://github.com/josh-project/josh)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
 - [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md)

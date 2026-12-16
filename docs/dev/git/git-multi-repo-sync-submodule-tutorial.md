@@ -1,30 +1,38 @@
 ---
-title: "How to Keep a Private Repo and a Public Repo Separate with Git Submodules"
-description: "Tested command sequence, one command at a time with its real output, for the shape where the private repository mounts the public one as a submodule: pointer bumps, pushes, the Git settings that remove the daily friction, worktrees, same-name branches and conflicts."
-abstract: "Step-by-step commands, run in a reproducible sandbox, for the A-mounts-B shape with Git submodules: nothing is copied, B knows nothing about A, and the settings push.recurseSubmodules, submodule.recurse and submodule.propagateBranches, with their silent failures and one case of lost work."
-type: howto
+title: "Git Multi-Repo Sync with Git Submodules: A Hands-On Tutorial"
+description: "A guided, reproducible walk-through, one command at a time with its real output, of the shape where the private repository mounts the public one as a submodule: pointer bumps, pushes, the Git settings that remove the daily friction, worktrees, same-name branches and conflicts."
+abstract: "Tutorial: in a reproducible sandbox we build the A-mounts-B shape with Git submodules, see that nothing is copied and B knows nothing about A, and try the settings push.recurseSubmodules, submodule.recurse and submodule.propagateBranches, with their silent failures and one case of lost work."
+type: tutorial
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Keep a Private Repo and a Public Repo Separate with Git Submodules
+# Git Multi-Repo Sync with Git Submodules: A Hands-On Tutorial
 
 ## 📘 Purpose & Scope
 
-Commands, one at a time and in order, for the other shape of the problem: the public repository **B**
-is the source of truth for the code, and the private repository **A** holds the specifications and
-**mounts B** as a submodule at `app/`. Nothing is copied or projected. The scenarios are in
-[Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md),
-where S2 and S5a–d do not apply to this shape.
+In this tutorial we build, in a throwaway sandbox, the other shape of the problem: the public
+repository **B** is the source of truth for the code, and the private repository **A** holds the
+specifications and **mounts B** as a submodule at `app/`. Nothing is copied or projected.
+
+We go one command at a time. Along the way we deliberately run into the failures that submodules
+cause with the default settings, then turn on the Git settings that prevent them, and see what each
+one changes. By the end we will know how a pointer bump, a push, a pull, a worktree, a shared branch
+name and a conflict behave across the two repositories.
 
 Every command is followed by the output it printed. The sandbox fixes the commit dates, so **the
-SHAs you get are the ones on this page**: if a SHA differs, a step was skipped or changed.
+SHAs you get are the ones on this page**: if a SHA differs, a step was skipped or changed. The scenario
+numbers in the headings (S1, S3, …) refer to
+[Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md),
+where S2 and S5a–d do not apply to this shape.
 
 > [!IMPORTANT]
 > A change that touches both the code and the specifications is **two commits in two repositories**,
 > tied together only by the pointer. There is no atomic commit across them.
 
-## What you build
+## What we will build
+
+We play three people, each with a clone, around two hosted repositories:
 
 | Path under `$LAB` | Role |
 |---|---|
@@ -42,14 +50,14 @@ SHAs you get are the ones on this page**: if a SHA differs, a step was skipped o
 
 ## 0. Prepare the sandbox
 
-Choose an empty directory:
+We start in an empty directory:
 
 ```console
 $ export LAB="$HOME/tmp/submodule-lab"
 $ mkdir -p "$LAB"
 ```
 
-Create a Git configuration used only by the sandbox. `protocol.file.allow = always` is needed because
+First we create a Git configuration that only the sandbox uses. `protocol.file.allow = always` is needed because
 the submodule URL is a local path:
 
 ```console
@@ -66,18 +74,19 @@ $ cat > "$LAB/gitconfig" <<'EOF'
 EOF
 ```
 
-Point Git to it, and fix the dates so that SHAs are reproducible:
+Then we point Git to it and fix the dates, so that our SHAs match the ones on this page:
 
 ```console
 $ export GIT_CONFIG_GLOBAL="$LAB/gitconfig" GIT_CONFIG_SYSTEM=/dev/null
 $ export GIT_AUTHOR_DATE="2026-12-01T10:00:00+01:00" GIT_COMMITTER_DATE="2026-12-01T10:00:00+01:00"
 ```
 
-Your own `~/.gitconfig`, signing and hooks are not used while these variables are set.
+Don't worry about your own `~/.gitconfig`, signing or hooks: Git ignores them while these variables
+are set.
 
 ## 1. Create B, the public repository
 
-Create the hosted repository and a working clone of it:
+We create the hosted repository and the customer's working clone of it:
 
 ```console
 $ git init --bare -q "$LAB/B.git"
@@ -86,7 +95,7 @@ warning: You appear to have cloned an empty repository.
 $ cd "$LAB/customer"
 ```
 
-Add the first file and publish it:
+We add the first file and publish it:
 
 ```console
 $ echo v1 > main.txt
@@ -95,7 +104,7 @@ $ git commit -q -m "app: initial"
 $ git push -q origin main
 ```
 
-Check what B contains:
+B now holds one commit. You should see the same SHA:
 
 ```console
 $ git -C "$LAB/B.git" log --oneline
@@ -104,7 +113,7 @@ $ git -C "$LAB/B.git" log --oneline
 
 ## 2. Create A and mount B as `app/` (S1)
 
-Create the hosted repository of A and Alice's clone:
+Now we create the hosted repository of A and Alice's clone of it:
 
 ```console
 $ git init --bare -q "$LAB/A.git"
@@ -113,7 +122,7 @@ warning: You appear to have cloned an empty repository.
 $ cd "$LAB/alice"
 ```
 
-Add the private material:
+We add the private material:
 
 ```console
 $ mkdir specs
@@ -122,7 +131,7 @@ $ git add specs
 $ git commit -q -m "specs: add spec"
 ```
 
-Mount B. The URL `../B.git` is relative to A's own remote (`$LAB/A.git`), so it resolves to
+Then we mount B. The URL `../B.git` is relative to A's own remote (`$LAB/A.git`), so it resolves to
 `$LAB/B.git`; on a hosting service the same relative URL keeps working for every clone of A:
 
 ```console
@@ -131,7 +140,7 @@ Cloning into '$LAB/alice/app'...
 done.
 ```
 
-Inspect what was staged. `.gitmodules` maps the path to the URL, and `app` is a single entry, not a
+Let's look at what was staged. `.gitmodules` maps the path to the URL, and `app` is a single entry, not a
 directory of files:
 
 ```console
@@ -155,7 +164,7 @@ index 0000000..4a73bb6
 Submodule app 0000000...0967ea1 (new submodule)
 ```
 
-Commit and look at the tree. Mode `160000` with type `commit` is the pointer: A stores B's commit SHA
+We commit and look at the tree. Mode `160000` with type `commit` is the pointer: A stores B's commit SHA
 and nothing else of B:
 
 ```console
@@ -169,7 +178,7 @@ $ git push -q origin main
 
 ## 3. Check that B knows nothing about A (S3)
 
-Audit a **fresh clone** of B, never a working directory:
+We audit a **fresh clone** of B, never a working directory:
 
 ```console
 $ git clone -q "$LAB/B.git" "$LAB/audit-B"
@@ -185,7 +194,7 @@ the URL and the SHAs.)
 
 ## 4. Clone A as a second developer
 
-`--recurse-submodules` clones A and then B into `app/`:
+Bob joins. `--recurse-submodules` clones A and then B into `app/`:
 
 ```console
 $ git clone -q --recurse-submodules "$LAB/A.git" "$LAB/bob"
@@ -222,7 +231,7 @@ From $LAB/B
 Submodule path 'app': checked out 'ba505d4f9431a1d615ed790772da7e19d89eeaf2'
 ```
 
-Inspect the change before committing it. `--submodule` lists the commits between the two pointers:
+Before committing, we inspect the change. `--submodule` lists the commits between the two pointers:
 
 ```console
 $ git status --short
@@ -232,7 +241,7 @@ Submodule app 0967ea1..ba505d4:
   > customer: add feature
 ```
 
-Record and publish the new pointer:
+We record and publish the new pointer:
 
 ```console
 $ git add app
@@ -240,7 +249,7 @@ $ git commit -q -m "bump app: customer feature"
 $ git push -q origin main
 ```
 
-Check both histories. A gained **one** commit, the bump; the customer commit lives only in B, with its
+Let's check both histories. A gained **one** commit, the bump; the customer commit lives only in B, with its
 author intact. Nothing comes back to B, so there is no echo:
 
 ```console
@@ -262,8 +271,8 @@ HEAD detached at ba505d4
 nothing to commit, working tree clean
 ```
 
-Put it on a branch before committing. The local `main` of the submodule was created at clone time and
-is behind, so fast-forward it:
+We put it on a branch before committing. The local `main` of the submodule was created at clone time and
+is behind, so we fast-forward it:
 
 ```console
 $ git -C app switch main
@@ -274,7 +283,7 @@ Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
 $ git -C app pull -q --ff-only
 ```
 
-Commit inside `app/` (this is a commit of B), then record the new pointer in A:
+We commit inside `app/` (this is a commit of B), then record the new pointer in A:
 
 ```console
 $ echo fix > app/fix.txt
@@ -286,7 +295,7 @@ $ git add app
 $ git commit -q -m "bump app: fix from A"
 ```
 
-Push A only, as you would in any repository:
+Now we push A only, as we would in any repository:
 
 ```console
 $ git push origin main
@@ -311,7 +320,8 @@ fatal: remote error: upload-pack: not our ref 3006e11da39278d67032c27e07f84fffce
 fatal: Fetched in submodule path 'app', but it did not contain 3006e11da39278d67032c27e07f84fffcedcb940. Direct fetching of that commit failed.
 ```
 
-Recover by pushing B from `app/`, then check with a new clone:
+This is the silent failure the step is named after. We recover by pushing B from `app/`, then check
+with a new clone:
 
 ```console
 $ git -C app push -q origin main
@@ -322,7 +332,7 @@ $ git -C "$LAB/check-2/app" log --oneline -1
 
 ## 7. Push B before A: `push.recurseSubmodules`
 
-Prepare a new change in `app/` and its bump in A, as in step 6:
+We prepare a new change in `app/` and its bump in A, as in step 6:
 
 ```console
 $ echo fix2 > app/fix2.txt
@@ -376,7 +386,7 @@ One command, two pushes, B first. If the push of B fails, A is not pushed.
 ### 7.3 `app/` on a branch with another name
 
 `on-demand` pushes, inside `app/`, **the branch with the same name as the branch pushed in A**, not the
-branch checked out in `app/`. Work on a topic branch in `app/` while A stays on `main`:
+branch checked out in `app/`. Let's work on a topic branch in `app/` while A stays on `main`:
 
 ```console
 $ git -C app switch -c topic-z
@@ -408,7 +418,7 @@ fatal: the remote end hung up unexpectedly
 ```
 
 Git pushed `app`'s `main` (already up to date), so the commit on `topic-z` was still missing and the
-push of A was refused (exit 128). A plain `git push` without arguments behaves the same way. Bring the
+push of A was refused (exit 128). A plain `git push` without arguments behaves the same way. We bring the
 commit onto the branch with the matching name, then push again:
 
 ```console
@@ -466,8 +476,8 @@ fatal: the remote end hung up unexpectedly
 ```
 
 As in 7.3, Git pushed Bob's local `main` of `app/`, which is still at the clone-time commit, and B
-rejected it (exit 128). Nothing is lost and A was not pushed. Push the detached commit explicitly,
-then push A:
+rejected it (exit 128). Nothing is lost and A was not pushed. We push the detached commit
+explicitly, then push A:
 
 ```console
 $ git -C app push origin HEAD:main
@@ -478,7 +488,7 @@ To $LAB/A.git
    5043051..0319f08  main -> main
 ```
 
-To avoid 7.3 and 7.4, always run `git -C app switch <same branch as A>` and
+Lesson: to avoid 7.3 and 7.4, always run `git -C app switch <same branch as A>` and
 `git -C app pull --ff-only` **before** committing in `app/`.
 
 ## 8. The stale pointer trap without `submodule.recurse`
@@ -536,7 +546,7 @@ Submodule app 0db5994..60462f2 (rewind):
   < app: fix 3
 ```
 
-The `specs:` commit **also moved the pointer back**, silently undoing Alice's bump. Undo the commit
+The `specs:` commit **also moved the pointer back**, silently undoing Alice's bump. We undo the commit
 (it is not pushed yet), update `app/`, and commit again:
 
 ```console
@@ -611,7 +621,7 @@ $ git submodule status
 
 ### 9.2 `git switch` updates `app/`
 
-Switch to a branch of A whose pointer is older, and back:
+We switch to a branch of A whose pointer is older, and back:
 
 ```console
 $ git switch -c old HEAD~3
@@ -633,7 +643,7 @@ After every pull or switch, `app/` is again on a detached HEAD (step 7.4).
 > **An uncommitted edit in `app/` was silently discarded by `git switch`.** The edited file was the
 > same in both pointers; the switch exited 0. Commit or stash inside `app/` before switching A.
 
-Edit a file that is identical in both pointers, then switch:
+We edit a file that is identical in both pointers, then switch:
 
 ```console
 $ echo dirty >> app/main.txt
@@ -655,7 +665,7 @@ file is one that differs between the two pointers. Then the real update, `git re
 <new>`, which rewrites every tracked file to the target commit. `main.txt` is the same in both
 pointers, so the check passes and `--reset` overwrites it.
 
-Edit a file that differs between the pointers (`fix3.txt` does not exist in the older one), then
+Now we edit a file that differs between the pointers (`fix3.txt` does not exist in the older one), then
 switch:
 
 ```console
@@ -672,7 +682,7 @@ error: Cannot update submodule:
 Aborting
 ```
 
-Refused (exit 1), the edit is kept. Restore the file:
+Refused (exit 1), the edit is kept. We restore the file:
 
 ```console
 $ git -C app restore fix3.txt
@@ -690,7 +700,7 @@ $ git -C ../bob-wt submodule status
 $ ls -A ../bob-wt/app
 ```
 
-The leading `-` means "not initialized", and `app/` is empty. Initialize it by hand:
+The leading `-` means "not initialized", and `app/` is empty. We can initialize it by hand:
 
 ```console
 $ git -C ../bob-wt submodule update --init
@@ -701,8 +711,8 @@ $ git -C ../bob-wt submodule status
  cd87b1f92b1f729f91cd485eb3212d841c66bb89 app (heads/main)
 ```
 
-Or let a hook do it. `git worktree add` runs the `post-checkout` hook of the main repository, with `1`
-as third argument for a branch checkout. Create the hook:
+Or we let a hook do it. `git worktree add` runs the `post-checkout` hook of the main repository, with `1`
+as third argument for a branch checkout. We create the hook:
 
 ```console
 $ cat > .git/hooks/post-checkout <<'EOF'
@@ -714,7 +724,7 @@ EOF
 $ chmod +x .git/hooks/post-checkout
 ```
 
-Add a worktree. The hook clones B into the worktree's `app/`:
+We add a worktree. The hook clones B into the worktree's `app/`:
 
 ```console
 $ git worktree add ../bob-wt2 -b wt2
@@ -778,7 +788,7 @@ not shared by `git clone`: each developer installs it once.
 Step 7.3 showed that `on-demand` needs the branch in `app/` to have the same name as the branch in A.
 `submodule.propagateBranches` (experimental in Git 2.56) makes `git branch` create it. It works only
 together with `submodule.recurse=true` (step 9); with `submodule.recurse` off, `git branch` creates the
-branch in A and silently skips `app/`. Set both:
+branch in A and silently skips `app/`. We set both:
 
 ```console
 $ git config submodule.recurse true
@@ -819,7 +829,7 @@ HEAD detached from 0db5994
 nothing to commit, working tree clean
 ```
 
-Switch inside `app/` by hand, then work as usual:
+We switch inside `app/` by hand, then work as usual:
 
 ```console
 $ git -C app switch feature/x
@@ -852,7 +862,7 @@ $ git -C "$LAB/A.git" branch --list
 ## 12. Two branches bump `app/` to different commits (S8)
 
 Alice has `push.recurseSubmodules=on-demand` but not `submodule.recurse`, so she runs
-`git submodule update` after each switch. Bring her clone up to date:
+`git submodule update` after each switch. We bring her clone up to date:
 
 ```console
 $ cd "$LAB/alice"
@@ -922,7 +932,7 @@ $ git status --short
 UU app
 ```
 
-The merge exits 1. Git does not merge the two B commits; you do it inside `app/`, on `main`:
+The merge exits 1. Git does not merge the two B commits; we do it inside `app/`, on `main`:
 
 ```console
 $ git -C app switch -q main
@@ -937,7 +947,7 @@ $ git -C app log --oneline --graph -4
 * cd87b1f app: fix 4
 ```
 
-Record the merged pointer, finish the merge of A, and push both:
+We record the merged pointer, finish the merge of A, and push both:
 
 ```console
 $ git add app
@@ -972,7 +982,7 @@ git config submodule.propagateBranches true      # optional, experimental (step 
 install -m 755 scripts/post-checkout .git/hooks/post-checkout   # the hook of step 10, kept in A
 ```
 
-## Summary of what was observed
+## What we observed
 
 | Situation | Without settings | With the settings of step 14 |
 |---|---|---|

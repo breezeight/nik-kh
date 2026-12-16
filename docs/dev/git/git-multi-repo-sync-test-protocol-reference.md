@@ -14,8 +14,8 @@ categories: ["Git", "Architecture"]
 This page is the fixed reference for how the sync tools described in
 [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md)
 are tested, and what has been observed so far. It lists the fixture, the scenarios, the pass
-criteria and a results matrix. Command sequences with their real output live in one how-to page
-per tool; the concepts live in the explanation page.
+criteria and a results matrix. Command sequences with their real output live in one reference page
+per tool (a tutorial for submodules); the concepts live in the explanation page.
 
 Assumptions that shape the protocol:
 
@@ -33,7 +33,7 @@ Every run uses a throw-away sandbox, so results are repeatable:
 - an isolated Git configuration (`GIT_CONFIG_GLOBAL` pointing to a temporary file,
   `GIT_CONFIG_SYSTEM=/dev/null`) with commit signing off;
 - repositories created on the local file system (bare repository for B);
-- tool versions recorded in each how-to page (Git 2.56 for the runs so far; Josh
+- tool versions recorded in each tool page (Git 2.56 for the runs so far; Josh
   `26.05.08` from nixpkgs, run with `nix shell nixpkgs#josh`).
 
 ## Fixture
@@ -125,12 +125,12 @@ Notes on the observed results:
 
 - [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md)
 - [Git subtree](https://github.com/git/git/tree/master/contrib/subtree)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
-- [How to Sync a Private Repo and a Public Repo with josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md)
-- [How to Sync a Private Repo and a Public Repo with git subtree](git-multi-repo-sync-subtree-howto.md)
-- [How to Sync a Private Repo and a Public Repo with git-subrepo](git-multi-repo-sync-subrepo-howto.md)
-- [How to Publish a Sanitized Projection of a Private Repo with git filter-repo](git-multi-repo-sync-filter-repo-howto.md)
-- [How to Sync a Private Repo and a Public Repo with Copybara](git-multi-repo-sync-copybara-howto.md)
-- [How to Keep a Private Repo and a Public Repo Separate with Git Submodules](git-multi-repo-sync-submodule-howto.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)
+- [Git Multi-Repo Sync with josh-proxy (a server): Commands and Results](git-multi-repo-sync-josh-proxy-results-reference.md)
+- [Git Multi-Repo Sync with git subtree: Commands and Results](git-multi-repo-sync-subtree-results-reference.md)
+- [Git Multi-Repo Sync with git-subrepo: Commands and Results](git-multi-repo-sync-subrepo-results-reference.md)
+- [Git Multi-Repo Sync with git filter-repo: Commands and Results](git-multi-repo-sync-filter-repo-results-reference.md)
+- [Git Multi-Repo Sync with Copybara: Commands and Results](git-multi-repo-sync-copybara-results-reference.md)
+- [Git Multi-Repo Sync with Git Submodules: A Hands-On Tutorial](git-multi-repo-sync-submodule-tutorial.md)
 - [Josh (Just One Single History)](https://github.com/josh-project/josh)
 - [Copybara](https://github.com/google/copybara)

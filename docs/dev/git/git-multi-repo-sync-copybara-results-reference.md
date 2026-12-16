@@ -1,20 +1,20 @@
 ---
-title: "How to Sync a Private Repo and a Public Repo with Copybara"
-description: "Tested Copybara configuration and commands for exporting a private repository to a public one with rewritten messages, authors and secrets, and importing changes back, with the observed output and failures."
-abstract: "Step-by-step configuration and commands, run in a sandbox, for Copybara: a sanitizing export, history operations, the import workflow, the silent overwrite and the conflict markers on divergence, the undetected rewrite that duplicates history, and cost."
-type: howto
+title: "Git Multi-Repo Sync with Copybara: Commands and Results"
+description: "Record of the Copybara configuration and commands run for exporting a private repository to a public one with rewritten messages, authors and secrets, and importing changes back, with the observed output and failures."
+abstract: "Reference: the configuration and commands run in a sandbox for Copybara: a sanitizing export, history operations, the import workflow, the silent overwrite and the conflict markers on divergence, the undetected rewrite that duplicates history, and cost."
+type: reference
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Sync a Private Repo and a Public Repo with Copybara
+# Git Multi-Repo Sync with Copybara: Commands and Results
 
 ## 📘 Purpose & Scope
 
-Configuration and commands, in order, to keep a private repository **A** and a public repository **B**
-aligned with [Copybara](https://github.com/google/copybara) (`v20261026`), with what each printed. It
+The configuration and commands that were run, in order, to keep a private repository **A** and a public repository **B**
+aligned with [Copybara](https://github.com/google/copybara) (`v20261026`), and what each printed. Copybara
 runs as a job, not as a server. Fixture and sandbox:
-[josh-filter page](git-multi-repo-sync-josh-filter-howto.md). Scenarios:
+[josh-filter page](git-multi-repo-sync-josh-filter-results-reference.md). Scenarios:
 [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
 > [!WARNING]
@@ -104,4 +104,4 @@ a run with nothing new 1.5 s. 5000 commits were not measured; a linear estimate 
 
 - [Copybara](https://github.com/google/copybara)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)

@@ -1,20 +1,20 @@
 ---
-title: "How to Publish a Sanitized Projection of a Private Repo with git filter-repo"
-description: "Tested command sequence for producing a clean public repository from a private one with git filter-repo (path filter, mailmap, text replacement, message callback), re-run as a one-way sync, with its limits."
-abstract: "Step-by-step commands, run in a sandbox, for git filter-repo: the only tool here that removes messages, emails and secrets from history, deterministic re-runs as one-way sync, history operations, cost, and why a commit cannot come back without changing SHA."
-type: howto
+title: "Git Multi-Repo Sync with git filter-repo: Commands and Results"
+description: "Record of the commands run for producing a clean public repository from a private one with git filter-repo (path filter, mailmap, text replacement, message callback), re-run as a one-way sync, with its limits."
+abstract: "Reference: the commands run in a sandbox for git filter-repo: the only tool here that removes messages, emails and secrets from history, deterministic re-runs as one-way sync, history operations, cost, and why a commit cannot come back without changing SHA."
+type: reference
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Publish a Sanitized Projection of a Private Repo with git filter-repo
+# Git Multi-Repo Sync with git filter-repo: Commands and Results
 
 ## 📘 Purpose & Scope
 
-Commands, in order, to build the public repository **B** from the private **A** with
-[git filter-repo](https://github.com/newren/git-filter-repo) (2.47.0), with what each printed. It is a
+The commands that were run, in order, to build the public repository **B** from the private **A** with
+[git filter-repo](https://github.com/newren/git-filter-repo) (2.47.0), and what each printed. It is a
 history rewriter, not a sync tool, but because the same input gives the same output it can be re-run
-as a **one-way** sync. Fixture and sandbox: [josh-filter page](git-multi-repo-sync-josh-filter-howto.md).
+as a **one-way** sync. Fixture and sandbox: [josh-filter page](git-multi-repo-sync-josh-filter-results-reference.md).
 Scenarios: [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
 ## Prerequisites
@@ -75,4 +75,4 @@ path filter only), the fastest of all the tools.
 
 - [git-filter-repo](https://github.com/newren/git-filter-repo)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)

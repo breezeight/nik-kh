@@ -1,20 +1,20 @@
 ---
-title: "How to Sync a Private Repo and a Public Repo with git subtree"
-description: "Tested command sequence for projecting a directory of a private repository into a public one with git subtree split, and for two-way flow with --rejoin, with the observed output and failures."
-abstract: "Step-by-step commands, run in a sandbox, for git subtree: one-way projection, history operations, the --rejoin needed for two-way flow and the pollution it causes, rewrite detection, cost, and the leaks it does not stop."
-type: howto
+title: "Git Multi-Repo Sync with git subtree: Commands and Results"
+description: "Record of the commands run for projecting a directory of a private repository into a public one with git subtree split, and for two-way flow with --rejoin, with the observed output and failures."
+abstract: "Reference: the commands run in a sandbox for git subtree: one-way projection, history operations, the --rejoin needed for two-way flow and the pollution it causes, rewrite detection, cost, and the leaks it does not stop."
+type: reference
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Sync a Private Repo and a Public Repo with git subtree
+# Git Multi-Repo Sync with git subtree: Commands and Results
 
 ## 📘 Purpose & Scope
 
-Commands, in order, to keep a private repository **A** (`app/` and `specs/`) and a public repository
-**B** (`app/` only) aligned with `git subtree`, with what each command printed. The fixture, the
+The commands that were run, in order, to keep a private repository **A** (`app/` and `specs/`) and a public repository
+**B** (`app/` only) aligned with `git subtree`, and what each command printed. The fixture, the
 sandbox and the audit commands are in
-[How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md).
+[Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md).
 The scenarios are those of
 [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
@@ -106,4 +106,4 @@ unchanged. This is the only place where the tool, not Git, detects the rewrite.
 
 - [git subtree](https://github.com/git/git/tree/master/contrib/subtree)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)

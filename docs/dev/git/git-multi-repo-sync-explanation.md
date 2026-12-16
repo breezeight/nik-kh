@@ -23,14 +23,15 @@ It covers:
 - the places where private data can leak, and how to check for them;
 - how to recover when a synchronization fails.
 
-It does not give step-by-step setup instructions for a tool (those belong in a how-to page), and
+It does not give the commands for each tool (those are in one reference page per tool, and in a
+tutorial for submodules), and
 it is not a benchmark.
 
 > [!NOTE]
 > **Status of this page.** The concepts below were written first and then checked in a sandbox. The
 > test sequence and every observed result are in
 > [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md),
-> with one how-to page per tool. Where a result contradicts a first expectation, the text here says so.
+> with one reference page per tool and a tutorial for submodules. Where a result contradicts a first expectation, the text here says so.
 > Not tested: an interrupted sync, the authentication of `josh-proxy`, and 5000-commit runs of Copybara.
 
 ## The shape of the problem
@@ -99,9 +100,9 @@ selection defines a view; the view's history is computed deterministically from 
 - Cost: `josh-proxy` is a **server** that must be hosted, secured and kept running, and it holds a
   full mirror of the private repository. It is optional: `josh-filter` on the command line projects
   one way and, with `--reverse`, brings changes back, but a reverse applied after both sides
-  changed can silently lose a commit. The two modes have their own how-to pages:
-  [josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md) and
-  [josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md).
+  changed can silently lose a commit. The two modes have their own reference pages:
+  [josh-filter (no server)](git-multi-repo-sync-josh-filter-results-reference.md) and
+  [josh-proxy (a server)](git-multi-repo-sync-josh-proxy-results-reference.md).
 - Fit: monorepo ↔ several public projections, when two-way flow is really needed.
 
 ### `git filter-repo`
@@ -228,10 +229,10 @@ For the context of spec-driven AI development this work serves, see
 - [Copybara](https://github.com/google/copybara)
 - [AI-Assisted Development (AIAD) VS Vibe coding](../ai/aiad-vs-vibe-coding.md)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
-- [How to Sync a Private Repo and a Public Repo with git subtree](git-multi-repo-sync-subtree-howto.md)
-- [How to Sync a Private Repo and a Public Repo with git-subrepo](git-multi-repo-sync-subrepo-howto.md)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
-- [How to Sync a Private Repo and a Public Repo with josh-proxy (a server)](git-multi-repo-sync-josh-proxy-howto.md)
-- [How to Publish a Sanitized Projection of a Private Repo with git filter-repo](git-multi-repo-sync-filter-repo-howto.md)
-- [How to Sync a Private Repo and a Public Repo with Copybara](git-multi-repo-sync-copybara-howto.md)
-- [How to Keep a Private Repo and a Public Repo Separate with Git Submodules](git-multi-repo-sync-submodule-howto.md)
+- [Git Multi-Repo Sync with git subtree: Commands and Results](git-multi-repo-sync-subtree-results-reference.md)
+- [Git Multi-Repo Sync with git-subrepo: Commands and Results](git-multi-repo-sync-subrepo-results-reference.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)
+- [Git Multi-Repo Sync with josh-proxy (a server): Commands and Results](git-multi-repo-sync-josh-proxy-results-reference.md)
+- [Git Multi-Repo Sync with git filter-repo: Commands and Results](git-multi-repo-sync-filter-repo-results-reference.md)
+- [Git Multi-Repo Sync with Copybara: Commands and Results](git-multi-repo-sync-copybara-results-reference.md)
+- [Git Multi-Repo Sync with Git Submodules: A Hands-On Tutorial](git-multi-repo-sync-submodule-tutorial.md)

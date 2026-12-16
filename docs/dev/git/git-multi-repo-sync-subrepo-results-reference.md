@@ -1,19 +1,19 @@
 ---
-title: "How to Sync a Private Repo and a Public Repo with git-subrepo"
-description: "Tested command sequence for syncing a directory of a private repository with a public one using git-subrepo, with the observed output, the conflict workflow and the failures."
-abstract: "Step-by-step commands, run in a sandbox, for git-subrepo: init and push, history operations, pull, the conflict workflow, rewrite detection, the metadata commit it adds to A on every sync, and why it was too slow on a long history."
-type: howto
+title: "Git Multi-Repo Sync with git-subrepo: Commands and Results"
+description: "Record of the commands run for syncing a directory of a private repository with a public one using git-subrepo, with the observed output, the conflict workflow and the failures."
+abstract: "Reference: the commands run in a sandbox for git-subrepo: init and push, history operations, pull, the conflict workflow, rewrite detection, the metadata commit it adds to A on every sync, and why it was too slow on a long history."
+type: reference
 date: 2026-12-01 00:00:00 +0100
 categories: ["Git", "Architecture"]
 ---
 
-# How to Sync a Private Repo and a Public Repo with git-subrepo
+# Git Multi-Repo Sync with git-subrepo: Commands and Results
 
 ## 📘 Purpose & Scope
 
-Commands, in order, to keep a private repository **A** and a public repository **B** aligned with
-[git-subrepo](https://github.com/ingydotnet/git-subrepo) `0.4.9`, with what each printed. Fixture and
-sandbox: [josh-filter page](git-multi-repo-sync-josh-filter-howto.md). Scenarios:
+The commands that were run, in order, to keep a private repository **A** and a public repository **B** aligned with
+[git-subrepo](https://github.com/ingydotnet/git-subrepo) `0.4.9`, and what each printed. Fixture and
+sandbox: [josh-filter page](git-multi-repo-sync-josh-filter-results-reference.md). Scenarios:
 [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md).
 
 > [!WARNING]
@@ -82,4 +82,4 @@ The aborted run left two `git subrepo` processes that had to be stopped by PID.
 
 - [git-subrepo](https://github.com/ingydotnet/git-subrepo)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
-- [How to Sync a Private Repo and a Public Repo with josh-filter (no server)](git-multi-repo-sync-josh-filter-howto.md)
+- [Git Multi-Repo Sync with josh-filter (no server): Commands and Results](git-multi-repo-sync-josh-filter-results-reference.md)
