@@ -791,6 +791,11 @@ $ git -C app branch --list
   main
 ```
 
+> [!WARNING]
+> Only `git branch <name>` propagates: `git switch -c` and `git checkout -b` create the branch in A
+> but not in `app/`. To create a branch and move onto it, run `git branch feature/x`, then
+> `git switch feature/x`.
+
 Only creation is supported. `git switch` does **not** check out the branch inside `app/`:
 
 ```console
