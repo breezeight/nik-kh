@@ -776,10 +776,12 @@ not shared by `git clone`: each developer installs it once.
 ## 11. Branches with the same name: `submodule.propagateBranches` (experimental)
 
 Step 7.3 showed that `on-demand` needs the branch in `app/` to have the same name as the branch in A.
-`submodule.propagateBranches` (experimental in Git 2.56, used with `submodule.recurse=true`) makes
-`git branch` create it:
+`submodule.propagateBranches` (experimental in Git 2.56) makes `git branch` create it. It works only
+together with `submodule.recurse=true` (step 9); with `submodule.recurse` off, `git branch` creates the
+branch in A and silently skips `app/`. Set both:
 
 ```console
+$ git config submodule.recurse true
 $ git config submodule.propagateBranches true
 $ git branch feature/x
 submodule 'app': creating branch 'feature/x'
