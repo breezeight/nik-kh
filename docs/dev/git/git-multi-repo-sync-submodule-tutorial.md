@@ -1059,21 +1059,9 @@ After force-pushing a rebased history of B, a fresh `git clone --recurse-submodu
 files, because the local transport served the old, now unreachable commit. On a hosting service the
 commit would disappear and old versions of A would fail to check out. This was **not reproduced**.
 
-## 14. Setup for each clone of A
-
-None of these settings travels with the repository (`.git/config` and `.git/hooks/` are not
-versioned), so run them once in every clone of A, for example from a setup script kept in A:
-
-```bash
-git config submodule.recurse true                # pull, switch and push recurse into app/ (step 9)
-git config push.recurseSubmodules on-demand      # explicit; implied by the line above (step 7)
-git config submodule.propagateBranches true      # optional, experimental (step 11)
-install -m 755 scripts/post-checkout .git/hooks/post-checkout   # the hook of step 10, kept in A
-```
-
 ## What we observed
 
-| Situation | Without settings | With the settings of step 14 |
+| Situation | Without settings | With the settings tried in steps 7–11 |
 |---|---|---|
 | Push A after a commit in `app/` | A pushed, B not; fresh clones of A fail (step 6) | B pushed first, then A (7.2) |
 | `app/` on a branch named differently from A's, or detached | Same silent failure | Push refused, exit 128, nothing lost (7.3, 7.4) |
