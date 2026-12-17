@@ -26,6 +26,10 @@ numbers in the headings (S1, S3, …) refer to
 [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md),
 where S2 and S5a–d do not apply to this shape.
 
+This page shows *what* happens. *Why* it happens, and the practice we adopt as a result, is in
+[Git Multi-Repo Sync with Git Submodules: Decisions for the A-Mounts-B Shape](git-multi-repo-sync-submodule-explanation.md); the
+💡 boxes after the steps link to the matching section.
+
 > [!IMPORTANT]
 > A change that touches both the code and the specifications is **two commits in two repositories**,
 > tied together only by the pointer. There is no atomic commit across them.
@@ -176,6 +180,8 @@ $ git ls-tree HEAD
 $ git push -q origin main
 ```
 
+> 💡 **Why:** [A pointer, not content](git-multi-repo-sync-submodule-explanation.md#a-pointer-not-content)
+
 ## 3. Check that B knows nothing about A (S3)
 
 We audit a **fresh clone** of B, never a working directory:
@@ -207,6 +213,35 @@ nothing to commit, working tree clean
 ```
 
 `app/` is on a **detached HEAD** at the recorded commit, not on a branch. This matters in step 7.4.
+
+The two histories now look like this:
+
+```mermaid
+---
+config:
+  gitGraph:
+    mainBranchName: "B/main"
+    rotateCommitLabel: false
+---
+gitGraph TB:
+  commit id: "0967ea1 app: initial"
+  commit id: "ba505d4 customer: add feature"
+```
+
+```mermaid
+---
+config:
+  gitGraph:
+    mainBranchName: "A/main"
+    rotateCommitLabel: false
+---
+gitGraph TB:
+  commit id: "c07aefe specs: add spec"
+  commit id: "a880161 mount B as app/ · app → 0967ea1"
+  commit id: "47750a0 bump app · app → ba505d4"
+```
+
+> 💡 **Why:** [Why `app/` is on a detached HEAD](git-multi-repo-sync-submodule-explanation.md#why-app-is-on-a-detached-head)
 
 ## 5. Bring a customer's change into A (S4, S7, S11)
 
@@ -260,6 +295,8 @@ c07aefe Lab User | specs: add spec
 $ git -C app log -1 --format="%h %an | %s"
 ba505d4 Customer Dev | customer: add feature
 ```
+
+> 💡 **Why:** [Two repositories, two histories](git-multi-repo-sync-submodule-explanation.md#two-repositories-two-histories)
 
 ## 6. Change `app/` from A with the default settings: the silent failure
 
@@ -329,6 +366,8 @@ $ git clone -q --recurse-submodules "$LAB/A.git" "$LAB/check-2"
 $ git -C "$LAB/check-2/app" log --oneline -1
 3006e11 app: fix from A
 ```
+
+> 💡 **Why:** [Publishing order: B before A](git-multi-repo-sync-submodule-explanation.md#d2-publishing-order-b-before-a-with-on-demand)
 
 ## 7. Push B before A: `push.recurseSubmodules`
 
@@ -491,6 +530,8 @@ To $LAB/A.git
 Lesson: to avoid 7.3 and 7.4, always run `git -C app switch <same branch as A>` and
 `git -C app pull --ff-only` **before** committing in `app/`.
 
+> 💡 **Why:** [What `on-demand` actually pushes](git-multi-repo-sync-submodule-explanation.md#what-on-demand-actually-pushes)
+
 ## 8. The stale pointer trap without `submodule.recurse`
 
 Alice publishes another change (the commands are those of step 6, with `on-demand` now set):
@@ -562,6 +603,8 @@ specs: unrelated edit
  specs/spec.md | 1 +
  1 file changed, 1 insertion(+)
 ```
+
+> 💡 **Why:** [Keeping the checkout on the pointer](git-multi-repo-sync-submodule-explanation.md#d3-keeping-app-on-the-pointer-hooks-not-submodulerecurse)
 
 ## 9. Keep `app/` on the recorded commit: `submodule.recurse`
 
@@ -689,6 +732,8 @@ $ git -C app restore fix3.txt
 $ git status --short
 ```
 
+> 💡 **Why:** [What it costs: lost uncommitted edits](git-multi-repo-sync-submodule-explanation.md#what-it-costs-lost-uncommitted-edits)
+
 ## 10. Linked worktrees (S6)
 
 `submodule.recurse` does **not** populate `app/` in a new worktree:
@@ -783,6 +828,8 @@ $ git -C ../bob-wt4 submodule status
 The path names `app`, so this fits a repository with one submodule. Hooks live in `.git/hooks` and are
 not shared by `git clone`: each developer installs it once.
 
+> 💡 **Why:** [Worktrees](git-multi-repo-sync-submodule-explanation.md#d4-worktrees-initialized-by-a-hook-sharing-bs-objects)
+
 ## 11. Branches with the same name: `submodule.propagateBranches` (experimental)
 
 Step 7.3 showed that `on-demand` needs the branch in `app/` to have the same name as the branch in A.
@@ -858,6 +905,8 @@ $ git -C "$LAB/A.git" branch --list
   feature/x
 * main
 ```
+
+> 💡 **Why:** [Branches with the same name](git-multi-repo-sync-submodule-explanation.md#d5-paired-branches-our-own-scripts-not-submodulepropagatebranches)
 
 ## 12. Two branches bump `app/` to different commits (S8)
 
@@ -964,6 +1013,46 @@ $ git -C "$LAB/B.git" log --oneline -1
 
 Both changes are kept.
 
+The two merges, one in each repository:
+
+```mermaid
+---
+config:
+  gitGraph:
+    mainBranchName: "B/main"
+    rotateCommitLabel: false
+---
+gitGraph TB:
+  commit id: "cd87b1f app: fix 4"
+  branch pb
+  checkout "B/main"
+  commit id: "bc14ecb app: change on pa"
+  checkout pb
+  commit id: "fabe8c4 app: change on pb"
+  checkout "B/main"
+  merge pb id: "000b41f app: merge pa and pb" type: HIGHLIGHT
+```
+
+```mermaid
+---
+config:
+  gitGraph:
+    mainBranchName: "A/main"
+    rotateCommitLabel: false
+---
+gitGraph TB:
+  commit id: "91bb11c"
+  branch pb
+  checkout "A/main"
+  commit id: "98b1f97 bump app on pa · app → bc14ecb"
+  checkout pb
+  commit id: "bump app on pb · app → fabe8c4"
+  checkout "A/main"
+  merge pb id: "44c9d5e merge pb · app → 000b41f" type: HIGHLIGHT
+```
+
+> 💡 **Why:** [Parallel work: conflicts on the pointer](git-multi-repo-sync-submodule-explanation.md#d7-closing-a-branch-merge-b-record-merge-a)
+
 ## 13. A rewrite of B (S5e), not reproduced
 
 After force-pushing a rebased history of B, a fresh `git clone --recurse-submodules` of A still got the
@@ -1000,3 +1089,4 @@ install -m 755 scripts/post-checkout .git/hooks/post-checkout   # the hook of st
 - [git-config: `submodule.recurse`, `submodule.propagateBranches`, `push.recurseSubmodules`](https://git-scm.com/docs/git-config)
 - [Git Multi-Repo Sync: Test Protocol and Results Matrix](git-multi-repo-sync-test-protocol-reference.md)
 - [Git Multi-Repo Sync: Keeping a Private Repo and a Public Repo Aligned](git-multi-repo-sync-explanation.md)
+- [Git Multi-Repo Sync with Git Submodules: Decisions for the A-Mounts-B Shape](git-multi-repo-sync-submodule-explanation.md)

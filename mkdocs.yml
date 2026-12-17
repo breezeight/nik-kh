@@ -293,6 +293,7 @@ nav:
       - Multi-Repo Sync with git-subrepo: dev/git/git-multi-repo-sync-subrepo-results-reference.md
       - Multi-Repo Sync with git filter-repo: dev/git/git-multi-repo-sync-filter-repo-results-reference.md
       - Multi-Repo Sync with Copybara: dev/git/git-multi-repo-sync-copybara-results-reference.md
+      - Multi-Repo Sync with Git Submodules (Decisions): dev/git/git-multi-repo-sync-submodule-explanation.md
       - Multi-Repo Sync with Git Submodules (Tutorial): dev/git/git-multi-repo-sync-submodule-tutorial.md
     - Regex: regex.md
     - Tags: tags.md

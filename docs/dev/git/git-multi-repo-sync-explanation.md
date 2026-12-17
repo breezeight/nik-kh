@@ -68,6 +68,9 @@ No history is merged: the parent only stores which commit of the other repositor
   submodule) is fine.
 - Fit: good for *A mounts B*. Poor for projecting part of A into B.
 
+How this shape behaves day to day, and the practice we adopt for it, is recorded in
+[Git Multi-Repo Sync with Git Submodules: Decisions for the A-Mounts-B Shape](git-multi-repo-sync-submodule-explanation.md).
+
 ### `git subtree`
 
 `git subtree` (shipped in Git's `contrib/`) copies another repository's content into a
@@ -147,8 +150,10 @@ What the tests showed, beyond the table:
   text, one author identity and no secret in history.
 - **Squash, cherry-pick and revert were harmless** everywhere. Flattening differs on merge commits:
   `git-subrepo` and Copybara did not keep the commits of a merged topic branch.
-- **Worktrees were not a problem.** A submodule needs `git submodule update --init` in each worktree;
-  `git filter-repo` never runs in A at all.
+- **Worktrees worked with every tool.** With submodules, `app/` stays empty in a new worktree until
+  `git submodule update --init` runs, by hand or from a `post-checkout` hook
+  ([details](git-multi-repo-sync-submodule-explanation.md#d4-worktrees-initialized-by-a-hook-sharing-bs-objects)); `git filter-repo` never runs in
+  A at all.
 - **A rewrite of already-synced history** was detected by `git subtree` and `git-subrepo`, refused by Git
   for Josh and `git filter-repo`, and **not detected at all by Copybara**, which re-exported the whole
   history onto B.
@@ -235,4 +240,5 @@ For the context of spec-driven AI development this work serves, see
 - [Git Multi-Repo Sync with josh-proxy (a server): Commands and Results](git-multi-repo-sync-josh-proxy-results-reference.md)
 - [Git Multi-Repo Sync with git filter-repo: Commands and Results](git-multi-repo-sync-filter-repo-results-reference.md)
 - [Git Multi-Repo Sync with Copybara: Commands and Results](git-multi-repo-sync-copybara-results-reference.md)
+- [Git Multi-Repo Sync with Git Submodules: Decisions for the A-Mounts-B Shape](git-multi-repo-sync-submodule-explanation.md)
 - [Git Multi-Repo Sync with Git Submodules: A Hands-On Tutorial](git-multi-repo-sync-submodule-tutorial.md)
