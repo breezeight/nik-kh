@@ -254,7 +254,7 @@ OpenSpec will:
 ## See Also
 
 - [OpenSpec How-To](openspec-howto.md) — Step-by-step workflow
-- [What is Spec-Driven Development?](spec-driven-development-explanation.md) — Why specs matter
+- [What is Spec-Driven Development?](../dev/ai/spec-driven-development-explanation.md) — Why specs matter
 - [OpenSpec Command Reference](openspec-command-reference.md) — All commands
 - **CONSTITUTION.md** — Non-negotiable principles (at repo root)
 - [Official OpenSpec Docs](https://github.com/Fission-AI/OpenSpec)

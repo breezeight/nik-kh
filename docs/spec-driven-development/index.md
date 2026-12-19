@@ -12,7 +12,7 @@ This repository uses **OpenSpec**, an open-source tool that makes SSD practical 
 
 | Page | Purpose |
 |---|---|
-| [What is Spec-Driven Development?](spec-driven-development-explanation.md) | The why, when, and benefits of SSD |
+| [What is Spec-Driven Development?](../dev/ai/spec-driven-development-explanation.md) | The why, when, and benefits of SSD |
 | [OpenSpec How-To](openspec-howto.md) | Practical guide: commands, workflow, examples |
 | [OpenSpec Concepts](openspec-explanation.md) | Architecture: specs, changes, deltas, archive, schemas |
 | [OpenSpec Command Reference](openspec-command-reference.md) | Quick lookup for all commands |
