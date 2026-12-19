@@ -3,7 +3,7 @@
 **Created**: 2026-12-19  
 **Status**: Active
 
-## Overview
+## Purpose
 
 A shared skill available in Claude Code and Codex that creates personal learning tasks in ClickUp. Only on explicit request; never unprompted. Always shows a preview and waits for confirmation before creating anything.
 
@@ -54,39 +54,125 @@ While editing documentation, the agent notices an incomplete topic and suggests 
 
 ## Requirements
 
-**R1-ClickUp List**: Tasks are created in ClickUp list `901519460495` (ID-based, not name-based, so list renames don't break the skill).
+### Requirement: R1-ClickUp List
 
-**R2-Explicit Request Only**: The skill creates tasks only on explicit request. Agents may suggest but never create without confirmation.
+The skill SHALL satisfy the following requirement.
 
-**R3-Preview**: Before creating, the agent shows:
+Tasks are created in ClickUp list `901519460495` (ID-based, not name-based, so list renames don't break the skill).
+
+#### Scenario: Creating a confirmed task
+
+- **WHEN** the owner confirms creation
+- **THEN** the skill creates the task in ClickUp list `901519460495`
+
+### Requirement: R2-Explicit Request Only
+
+The skill SHALL satisfy the following requirement.
+
+The skill creates tasks only on explicit request. Agents may suggest but never create without confirmation.
+
+#### Scenario: Suggesting a task
+
+- **WHEN** the agent identifies a learning topic without an explicit request
+- **THEN** it may suggest a task and waits for an explicit request and confirmation before creating one
+
+### Requirement: R3-Preview
+
+The skill SHALL satisfy the following requirement.
+
+Before creating, the agent shows:
 - A table with every field and its value
 - The full description below the table
 - Existing similar tasks (if found)
 
-**R4-Confirmation**: After showing the preview, the agent waits for explicit confirmation before creating anything.
+#### Scenario: Previewing a task
 
-**R5-Duplicate Search**: Before creating, the agent searches the learning list (including closed tasks) for similar topics and offers to update instead.
+- **WHEN** a requested task is ready for review
+- **THEN** the preview shows every field, the full description, and any similar tasks found
 
-**R6-Task Fields**:
-- **Name**: Topic only (e.g., "Go generics")
-- **Description**: External resources, related knowledge-base pages (as repository paths and site URLs `https://nik-kh.pages.dev/...`), expected output
-- **Motivation** (custom field): 1–2 lines "why learn this"
-- **Main Area** (custom field): Proposed by agent (e.g., `programming/go`); only added after confirmation. If no existing option fits, agent may propose new option but does not add without confirmation. If owner declines new option, field stays empty.
-- **Status**: List default (`backlog`) at creation; can be changed later by owner or on agent's request (with confirmation)
-- **Other fields** (Impact, Reach, Planning, Deadline, priority, start/due dates): Agent asks owner whether to fill each. When conversation suggests a value, agent proposes it (marked as suggestion) but never sets without confirmation. Never sets RICE Index (it's a formula).
+### Requirement: R4-Confirmation
 
-**R7-Field Meanings**:
+The skill SHALL satisfy the following requirement.
+
+After showing the preview, the agent waits for explicit confirmation before creating anything.
+
+#### Scenario: Waiting for confirmation
+
+- **WHEN** the task preview has been shown
+- **THEN** the agent waits for explicit confirmation before creating the task
+
+### Requirement: R5-Duplicate Search
+
+The skill SHALL satisfy the following requirement.
+
+Before creating, the agent searches the learning list (including closed tasks) for similar topics and offers to update instead.
+
+#### Scenario: Finding an existing task
+
+- **WHEN** a similar task exists, including a closed task
+- **THEN** the agent finds it and offers to update it
+
+### Requirement: R6-Task Fields
+
+The skill SHALL populate task fields according to the confirmed values and list defaults.
+
+#### Scenario: Populating confirmed fields
+
+- **WHEN** the owner confirms a new task
+- **THEN** the task uses the specified name, description, motivation, default status, and approved optional fields
+  - **Name**: Topic only (e.g., "Go generics")
+  - **Description**: External resources, related knowledge-base pages (as repository paths and site URLs `https://nik-kh.pages.dev/...`), expected output
+  - **Motivation** (custom field): 1–2 lines "why learn this"
+  - **Main Area** (custom field): Proposed by agent (e.g., `programming/go`); only added after confirmation. If no existing option fits, agent may propose new option but does not add without confirmation. If owner declines new option, field stays empty.
+  - **Status**: List default (`backlog`) at creation; can be changed later by owner or on agent's request (with confirmation)
+  - **Other fields** (Impact, Reach, Planning, Deadline, priority, start/due dates): Agent asks owner whether to fill each. When conversation suggests a value, agent proposes it (marked as suggestion) but never sets without confirmation. Never sets RICE Index (it's a formula).
+
+### Requirement: R7-Field Meanings
+
+The skill SHALL satisfy the following requirement.
+
 - **Deadline**: Hard deadline by which task must be completed
 - **Start date → Due date**: Planned execution time range
 
-**R8-Boundaries**:
+#### Scenario: Interpreting dates
+
+- **WHEN** the owner specifies dates
+- **THEN** the deadline is treated as a hard cutoff and the start and due dates define the planned execution period
+
+### Requirement: R8-Boundaries
+
+The skill SHALL satisfy the following requirement.
+
 - Learning tasks only → Ask which list for other personal tasks
 - Company/Addictive tasks → Refuse and point to Linear
 - All content in English
 
-**R9-No Back-Links**: Documentation pages do not link back to the learning task (decided case-by-case with owner).
+#### Scenario: Routing company work
 
-**R10-Authentication**: If ClickUp MCP is not connected, skill clearly explains which server is needed and stops without creating anything.
+- **WHEN** the user requests a task for company work
+- **THEN** the agent directs the user to Linear
+
+### Requirement: R9-No Back-Links
+
+The skill SHALL satisfy the following requirement.
+
+Documentation pages do not link back to the learning task (decided case-by-case with owner).
+
+#### Scenario: Linking documentation
+
+- **WHEN** a related knowledge-base page is edited
+- **THEN** the agent adds a backlink only if agreed with the owner
+
+### Requirement: R10-Authentication
+
+The skill SHALL satisfy the following requirement.
+
+If ClickUp MCP is not connected, skill clearly explains which server is needed and stops without creating anything.
+
+#### Scenario: Missing ClickUp connection
+
+- **WHEN** the ClickUp MCP server is unavailable
+- **THEN** the skill explains which server is needed and stops before creating anything
 
 ## Success Criteria
 

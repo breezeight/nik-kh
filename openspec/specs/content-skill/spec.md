@@ -3,7 +3,7 @@
 **Created**: 2026-12-19  
 **Status**: Active
 
-## Overview
+## Purpose
 
 Every page in `docs/` follows one Diátaxis type (tutorial, how-to, reference, explanation). Content rules are stored in `guidelines/` and indexed in `CONTENT.md`. All agents (Claude Code, Codex, Cursor) access the same content standards from one source of truth.
 
@@ -61,6 +61,20 @@ A developer wants to add a new rule (e.g., "Use GitHub admonitions for warnings"
 **R6-Agent Access**: Fresh sessions of Claude Code, Codex, Cursor, and GitHub Copilot can cite content rules without being told where they are.
 
 **R7-Strict Build**: `just check-strict` passes after every change to `docs/`, `mkdocs.yml`, `main.py`, or rule files.
+
+### Requirement: Shared guideline discovery in Cursor
+
+Cursor sessions SHALL use the repository's `AGENTS.md` and `CONTENT.md` to identify applicable guidelines. The repository SHALL keep the guideline text in `guidelines/` and omit Cursor-specific guideline pointers.
+
+#### Scenario: Finding rules for a documentation edit
+
+- **WHEN** a fresh Cursor session is asked to edit a page in the repository
+- **THEN** it uses the applicability information in `CONTENT.md` to read the relevant guidelines without an explicit prompt to locate them
+
+#### Scenario: Adding a guideline
+
+- **WHEN** a maintainer adds a guideline under `guidelines/` and indexes it in `CONTENT.md`
+- **THEN** Cursor can discover it through the same shared instructions
 
 ## Success Criteria
 
