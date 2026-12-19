@@ -100,4 +100,4 @@ This project uses **OpenSpec**, which automates the spec workflow:
 - **CLI** helps manage the workflow; AI agents help draft artifacts
 - **Delta specs** mean you only describe what changes, not rewrite everything
 
-See [OpenSpec How-To](../../spec-driven-development/openspec-howto.md) for practical examples.
+See [OpenSpec How-To](openspec-howto.md) for practical examples.

@@ -31,6 +31,10 @@ Learn more here: [aiad-vs-vibe-coding.md](aiad-vs-vibe-coding.md)
 
 - [What is Spec-Driven Development?](spec-driven-development-explanation.md): Why write specs, when to use them, and how they fit into collaborative development
 
+- [OpenSpec Concepts](openspec-explanation.md): How OpenSpec organizes specs, changes, and archives
+- [OpenSpec How-To](openspec-howto.md): How to use OpenSpec in this repository
+- [OpenSpec Command Reference](openspec-command-reference.md): Commands, options, and examples
+
 ## Local AI Models
 
 Learn how to run AI models locally for privacy, cost control, and offline access. Covers hardware considerations (laptop vs server), OS limitations, and practical solutions like Ollama and LocalAI.

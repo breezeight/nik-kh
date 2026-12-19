@@ -231,7 +231,7 @@ openspec/
 | `openspec config` | View/edit project configuration |
 | `openspec doctor` | Health check |
 
-See [OpenSpec Command Reference](docs/spec-driven-development/openspec-command-reference.md) for complete reference.
+See [OpenSpec Command Reference](docs/dev/ai/openspec-command-reference.md) for complete reference.
 
 ### Workflow
 
