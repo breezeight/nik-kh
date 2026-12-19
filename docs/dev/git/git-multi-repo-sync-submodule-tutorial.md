@@ -367,7 +367,7 @@ $ git -C "$LAB/check-2/app" log --oneline -1
 3006e11 app: fix from A
 ```
 
-> 💡 **Why:** [Publishing order: B before A](git-multi-repo-sync-submodule-explanation.md#d2-publishing-order-b-before-a-with-on-demand)
+> 💡 **Why:** [Publishing order: B before A](git-multi-repo-sync-submodule-explanation.md#d1-publishing-order-app-before-parent-repo-with-on-demand)
 
 ## 7. Push B before A: `push.recurseSubmodules`
 
@@ -604,7 +604,7 @@ specs: unrelated edit
  1 file changed, 1 insertion(+)
 ```
 
-> 💡 **Why:** [Keeping the checkout on the pointer](git-multi-repo-sync-submodule-explanation.md#d3-keeping-app-on-the-pointer-hooks-not-submodulerecurse)
+> 💡 **Why:** [Keeping the checkout on the pointer](git-multi-repo-sync-submodule-explanation.md#d2-keeping-app-on-the-pointer-hooks-not-submodulerecurse)
 
 ## 9. Keep `app/` on the recorded commit: `submodule.recurse`
 
@@ -828,7 +828,7 @@ $ git -C ../bob-wt4 submodule status
 The path names `app`, so this fits a repository with one submodule. Hooks live in `.git/hooks` and are
 not shared by `git clone`: each developer installs it once.
 
-> 💡 **Why:** [Worktrees](git-multi-repo-sync-submodule-explanation.md#d4-worktrees-initialized-by-a-hook-sharing-bs-objects)
+> 💡 **Why:** [Worktrees](git-multi-repo-sync-submodule-explanation.md#d4-worktrees-initialized-by-a-hook-sharing-apps-objects)
 
 ## 11. Branches with the same name: `submodule.propagateBranches` (experimental)
 
@@ -906,7 +906,7 @@ $ git -C "$LAB/A.git" branch --list
 * main
 ```
 
-> 💡 **Why:** [Branches with the same name](git-multi-repo-sync-submodule-explanation.md#d5-paired-branches-our-own-scripts-not-submodulepropagatebranches)
+> 💡 **Why:** [Branches with the same name](git-multi-repo-sync-submodule-explanation.md#d3-paired-branches-enforced-our-own-layer-not-submodulepropagatebranches)
 
 ## 12. Two branches bump `app/` to different commits (S8)
 
@@ -1051,7 +1051,7 @@ gitGraph TB:
   merge pb id: "44c9d5e merge pb · app → 000b41f" type: HIGHLIGHT
 ```
 
-> 💡 **Why:** [Parallel work: conflicts on the pointer](git-multi-repo-sync-submodule-explanation.md#d7-closing-a-branch-merge-b-record-merge-a)
+> 💡 **Why:** [Parallel work: conflicts on the pointer](git-multi-repo-sync-submodule-explanation.md#d6-closing-a-branch-merge-app-record-merge-parent-repo)
 
 ## 13. A rewrite of B (S5e), not reproduced
 

@@ -152,7 +152,7 @@ What the tests showed, beyond the table:
   `git-subrepo` and Copybara did not keep the commits of a merged topic branch.
 - **Worktrees worked with every tool.** With submodules, `app/` stays empty in a new worktree until
   `git submodule update --init` runs, by hand or from a `post-checkout` hook
-  ([details](git-multi-repo-sync-submodule-explanation.md#d4-worktrees-initialized-by-a-hook-sharing-bs-objects)); `git filter-repo` never runs in
+  ([details](git-multi-repo-sync-submodule-explanation.md#d4-worktrees-initialized-by-a-hook-sharing-apps-objects)); `git filter-repo` never runs in
   A at all.
 - **A rewrite of already-synced history** was detected by `git subtree` and `git-subrepo`, refused by Git
   for Josh and `git filter-repo`, and **not detected at all by Copybara**, which re-exported the whole
