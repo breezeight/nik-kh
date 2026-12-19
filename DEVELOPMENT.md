@@ -112,7 +112,6 @@ Tagged pages are listed on the [Tags](docs/tags.md) page.
 │   ├── index.md          # Home page
 │   └── tags.md           # Tags index
 ├── guidelines/           # Content and site rules for humans and agents (index: CONTENT.md)
-├── .cursor/rules/        # Cursor pointer rules (front matter + @guidelines/...)
 ├── .agents/skills/       # Agent skills: source (Codex reads it directly)
 ├── .claude/skills/       # Claude Code skills (symlinks to .agents/skills, plus openspec-*)
 ├── openspec/             # Spec-driven development: specs, changes, archive, config
@@ -138,7 +137,8 @@ Follow the content guidelines listed in [CONTENT.md](CONTENT.md). In short:
 ## AI Agents Setup
 
 Agent instructions live in [AGENTS.md](AGENTS.md): what each agent must read, where the skills are,
-and which MCP servers to connect. This section explains how to set them up.
+and which MCP servers to connect. Cursor follows the same entry point and uses
+[CONTENT.md](CONTENT.md) to find applicable content and site guidelines.
 
 ### Connect the MCP servers
 

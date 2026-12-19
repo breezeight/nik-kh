@@ -2,7 +2,8 @@
 
 The single index of the rules for writing and maintaining this knowledge base. The rules live in
 [guidelines/](guidelines/) as plain Markdown, so every agent (Claude Code, Codex, Cursor) and every
-editor reads the same files. Cursor loads them through thin pointer rules in `.cursor/rules/`.
+editor reads the same files. Agents, including Cursor, reach this index through [AGENTS.md](AGENTS.md)
+and use the applicability column to select the relevant rules.
 
 The non-negotiable principles are in [CONSTITUTION.md](CONSTITUTION.md); these guidelines explain how to apply them.
 
@@ -40,6 +41,4 @@ The non-negotiable principles are in [CONSTITUTION.md](CONSTITUTION.md); these g
 
 1. Write it as a plain Markdown file in `guidelines/content/` or `guidelines/site/`.
 2. Add one row to the right table above.
-3. For Cursor, add `.cursor/rules/<name>.mdc` with the front matter (`description`, `globs`,
-   `alwaysApply`) and a single line `@guidelines/<folder>/<file>.md`.
-4. Run `just check-strict` if pages changed.
+3. Run `just check-strict` if pages changed.

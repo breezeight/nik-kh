@@ -32,8 +32,7 @@ A developer moves a page from `docs/dev/ansible/` to `docs/dev/ansible-guides/`:
 A developer wants to add a new rule (e.g., "Use GitHub admonitions for warnings"):
 1. Create the rule file in `guidelines/content/` or `guidelines/site/`
 2. Add one row to `CONTENT.md`
-3. For Cursor: add `.cursor/rules/<name>.mdc` with front matter + reference
-4. Run `just check-strict`
+3. Run `just check-strict`
 
 **Expected outcome**: All agents can find the new rule; build passes.
 
@@ -47,17 +46,12 @@ A developer wants to add a new rule (e.g., "Use GitHub admonitions for warnings"
 **R2-Rule Files**: All content rules live in `guidelines/` as plain Markdown:
 - `guidelines/content/` for page content rules (Diátaxis, general, linking, dev notes, etc.)
 - `guidelines/site/` for site tooling rules (Zensical, theme, etc.)
-- No rules exist only in `.cursor/rules/` or other tool-specific folders
+- All agents use the shared rule files.
 
 **R3-Plain Markdown**: Rules use plain Markdown, relative links, and plain text indexes. They must be readable:
 - Outside the site generator (GitHub, Obsidian, any editor)
 - In fresh agent sessions without prior knowledge
 - By humans reviewing pull requests
-
-**R4-Cursor Rules**: Cursor reads rules from two sources:
-- Original rule files in `guidelines/`
-- Thin pointer rules in `.cursor/rules/<name>.mdc` (front matter + `@guidelines/...` reference)
-- Cursor behavior and scopes remain unchanged from before the migration
 
 **R5-Diataxis Principle**: Constitution includes Principle VI: "Every Page Has One Diátaxis Type"
 - Tutorial, how-to, reference, or explanation
@@ -74,4 +68,3 @@ A developer wants to add a new rule (e.g., "Use GitHub admonitions for warnings"
 - 0 rule files exist only in a tool-specific folder
 - In a fresh agent session, any agent can name applicable content rules for a docs edit without being prompted
 - Moving/renaming a page does not break links; strict build stays green
-- Cursor applies content rules to `docs/` edits with the same scopes and triggers as before the migration
