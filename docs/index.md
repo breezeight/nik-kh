@@ -82,9 +82,6 @@ Protocols:
 
 ### GitOps
 
-- [Ansible](dev/ansible.md)\
-  (<https://docs.google.com/document/d/1X0vlw2W1KqxLgxkQMQkSTDoWnvew6tWjeJACjLzM94U/edit?tab=t.0#heading=h.xxv0kbiw49bl>) - Ansible is a powerful tool for configuration management and orchestration I prefer it over Salt.
-
 - [Salt Project](dev/salt_project.md)
 
 > **⚠️ Important Notice:** Salt is now owned by VMware; consider other tools(Ansible, ....) for better community support.

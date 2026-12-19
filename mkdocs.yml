@@ -199,9 +199,6 @@ nav:
     - Heroku: dev/heroku.md
     - Heroku Buildpack: dev/heroku-buildpack.md
   - DevOps & Operations:
-    - Ansible:
-      - Index: dev/ansible.md
-      - Tutorials: dev/ansible_tutorials.md
     - Chef:
       - Index: dev/chef.md
       - Cookbooks Develop and Test: dev/chef-cookbooks-develop-and-test.md

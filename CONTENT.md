@@ -4,8 +4,7 @@ The single index of the rules for writing and maintaining this knowledge base. T
 [guidelines/](guidelines/) as plain Markdown, so every agent (Claude Code, Codex, Cursor) and every
 editor reads the same files. Cursor loads them through thin pointer rules in `.cursor/rules/`.
 
-The non-negotiable principles are in the
-[constitution](.specify/memory/constitution.md); these guidelines explain how to apply them.
+The non-negotiable principles are in [CONSTITUTION.md](CONSTITUTION.md); these guidelines explain how to apply them.
 
 ## Writing pages
 
@@ -28,7 +27,6 @@ The non-negotiable principles are in the
 
 | Rule | Applies to | Summary |
 |---|---|---|
-| [Ansible](guidelines/content/ansible.md) | `docs/dev/ansible*.md` | Main guide vs. tutorials and how to keep them in sync |
 | [Routines](guidelines/content/routines.md) | `docs/nicola-routines/` | Architecture, personas and maintenance of Nicola's routines |
 
 ## Site tooling
