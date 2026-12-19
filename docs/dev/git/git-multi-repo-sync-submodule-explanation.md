@@ -522,7 +522,9 @@ branch and remote of `app/`.
     first.
 
 - **Outcomes.** A state that is not consistent is either repaired, with a fast-forward or a switch
-  and nothing else, or refused with a message that names the failed check and suggests the fix.
+  and nothing else, or refused with a message that names the failed check, prints the command that proved it with its
+  output (as `$ <command>` followed by the output, indented), and suggests the fix. The developer can
+  check the claim, and run the same command again after fixing.
   A repair always targets AX, never `origin/<base-branch>`: moving to a newer commit of app is a decision,
   not a repair. Every decision is asked for before anything is created
   ([decide before creating](#name-taken-on-one-side-only)).
@@ -531,7 +533,7 @@ branch and remote of `app/`.
     |---|---|---|
     | Consistent | Creates the pair at AX. If `origin/<base-branch>` is ahead of AX, prints a suggestion to start from the newer commit; does not act on it | [E1](#e1-everything-at-a2), [E2](#e2-apps-remote-is-ahead) |
     | Repairable | Fast-forwards parent-repo's `<base-branch>`, fast-forwards `app/`'s `<base-branch>` to AX, or switches `app/` to `<base-branch>`; then checks again | [E3](#e3-parent-repos-base-branch-behind-its-remote), [E5](#e5-apps-base-branch-behind-the-recorded-commit), [E6](#e6-app-detached-at-the-recorded-commit), [E13](#e13-app-on-another-branch), [E14](#e14-app-detached-elsewhere) |
-    | Refused | Stops, names the failed check, suggests the fix | [E4](#e4-parent-repos-base-branch-ahead-of-its-remote), [E7](#e7-commits-in-app-not-recorded-in-parent-repo), [E8](#e8-apps-base-branch-diverged), [E9](#e9-apps-base-branch-ahead-on-apps-remote), [E10](#e10-recorded-commit-not-on-apps-remote), [E11](#e11-recorded-commit-on-another-branch-of-app), [E12](#e12-uncommitted-edits), [E14](#e14-app-detached-elsewhere) |
+    | Refused | Stops, names the failed check, prints the command that proved it, suggests the fix | [E4](#e4-parent-repos-base-branch-ahead-of-its-remote), [E7](#e7-commits-in-app-not-recorded-in-parent-repo), [E8](#e8-apps-base-branch-diverged), [E9](#e9-apps-base-branch-ahead-on-apps-remote), [E10](#e10-recorded-commit-not-on-apps-remote), [E11](#e11-recorded-commit-on-another-branch-of-app), [E12](#e12-uncommitted-edits), [E14](#e14-app-detached-elsewhere) |
 
 - **Creation.** `<feature-branch>` is created in parent-repo at `<base-branch>`, and in `app/` at AX. app's branch is pushed
   first, then parent-repo's, both with upstream tracking. `--dry-run` runs the checks and prints the plan
@@ -646,6 +648,7 @@ The new branch would start from a commit that nobody else has. Refused:
 
 ```text
 parent-repo's <base-branch> has 1 commit not on parent-repo's remote:
+  $ git log --oneline origin/<base-branch>..<base-branch>
   P2 <subject>
 Push it (app is pushed first, by on-demand) or reconcile <base-branch> with origin/<base-branch>, then run pair start again.
 ```
@@ -723,6 +726,7 @@ fix is to record the work, not to drop it:
 
 ```text
 app/: <base-branch> has 1 commit that parent-repo's <base-branch> does not record:
+  $ git -C app log --oneline A2..<base-branch>
   A4 <subject>
 Record it in parent-repo's <base-branch> and push (A4 is pushed first, by on-demand), then run pair start again.
 ```
@@ -755,9 +759,10 @@ No fast-forward reconciles them. Refused, with the merge as the suggested fix:
 
 ```text
 app/: <base-branch> does not contain A2, the commit parent-repo's <base-branch> records.
-<base-branch> and origin/<base-branch> have diverged:
-  only in <base-branch>:         A4 <subject>
-  only in origin/<base-branch>:  A2 <subject>
+<base-branch> and origin/<base-branch> have diverged (< only in <base-branch>, > only in origin/<base-branch>):
+  $ git -C app log --oneline --left-right <base-branch>...origin/<base-branch>
+  < A4 <subject>
+  > A2 <subject>
 Merge origin/<base-branch> into <base-branch> in app/ (or rebase A4 onto it: A4 was never pushed),
 record the result in parent-repo's <base-branch>, push, then run pair start again.
 ```
@@ -786,7 +791,12 @@ Consistent from app's point of view, but check 5 (aligned) fails, and moving `<b
 rewind. Refused, with one suggestion:
 
 ```text
-app/: <base-branch> is at A3, 1 commit ahead of A2, the commit parent-repo's <base-branch> records.
+app/: <base-branch> is at A3, 1 commit ahead of A2, the commit parent-repo's <base-branch> records,
+and already on app's remote:
+  $ git -C app log --oneline A2..<base-branch>
+  A3 <subject>
+  $ git -C app branch -r --contains A3
+  origin/<base-branch>
 Record A3 in parent-repo's <base-branch> first, then run pair start again.
 ```
 
@@ -828,7 +838,10 @@ Refused. `pair start` only states the symptom and leaves the investigation to
 in other commands too:
 
 ```text
-A2, recorded by parent-repo's <base-branch>, is not on any branch or tag of app's remote.
+A2, recorded by parent-repo's <base-branch>, is not on any branch or tag of app's remote:
+the fetch did not bring it.
+  $ git -C app cat-file -t A2
+  fatal: git cat-file: could not get object info
 Possible causes: never pushed, squash or rebase merge, force-push, or a deleted branch.
 Run: pair doctor <base-branch>   (which cause it is, and what replaced A2)
 ```
@@ -870,6 +883,8 @@ both fixes:
 
 ```text
 A2, recorded by parent-repo's <base-branch>, is not on app's origin/<base-branch>; it is on origin/topic-z.
+  $ git -C app branch -r --contains A2
+  origin/topic-z
 Recorded by Bob on 2026-12-10 (P7).
 topic-z: 3 commits ahead of <base-branch>, last commit 2026-12-09, paired in parent-repo.
 If topic-z is finished: merge it into <base-branch> in app, record the merge commit in parent-repo's <base-branch>, push.
@@ -879,15 +894,17 @@ Then run pair start again.
 
 ###### E12. Uncommitted edits
 
-The history is as in E1, but the working directory of `app/` is not clean:
+The history is as in E1, but the working directory of `app/` is not clean: `src/login.js` is edited.
+Creating a branch would carry the edit into `login-limit` without anyone deciding it. Refused:
 
 ```text
-$ git -C app status --short
- M src/login.js
+app/ has uncommitted changes:
+  $ git -C app status --porcelain
+   M src/login.js
+Commit, stash (git -C app stash) or discard them, then run pair start again.
 ```
 
-Creating a branch would carry the edit into `login-limit` without anyone deciding it. Refused: commit,
-stash (`git -C app stash`) or discard the edit first. The same applies to uncommitted changes in parent-repo.
+The same applies to uncommitted changes in parent-repo.
 
 In parent-repo, `app/` checked out at a commit other than AX also shows up in `git status`, as
 `modified: app (new commits)`. That is not an edit, so check 1 ignores it
@@ -947,7 +964,8 @@ gitGraph TB:
 
 ```text
 app/ is detached at A8, which no branch or tag contains:
-  git -C app for-each-ref --contains A8 refs/heads refs/remotes refs/tags   → (empty)
+  $ git -C app for-each-ref --contains A8 refs/heads refs/remotes refs/tags
+  (no output)
 Either:
   keep A8:    git -C app branch <new-branch>
   discard A8: git -C app switch <base-branch>   (A8 stays only in the reflog)
