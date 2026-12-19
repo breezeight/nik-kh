@@ -1,7 +1,7 @@
 # Agent Instructions
 
 These instructions apply to every coding agent working in this repository (Claude Code, Codex,
-Cursor).
+Cursor, GitHub Copilot, and others).
 
 ## Project guidance
 
@@ -9,13 +9,15 @@ Read these before changing anything:
 
 | File | What it governs |
 |---|---|
-| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Non-negotiable principles. Wins over everything else |
+| [CONSTITUTION.md](CONSTITUTION.md) | Non-negotiable principles. Wins over everything else |
 | [CONTENT.md](CONTENT.md) | Index of the content rules in [guidelines/](guidelines/). Read the rules that apply before writing or editing a page in `docs/` |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Tooling, build, checks, deployment, agent setup |
+| [docs/spec-driven-development/](docs/spec-driven-development/) | OpenSpec workflow for tooling, CI, and deployment changes |
 
-- Changes to tooling, CI, deployment or site structure go through Spec Kit
-  (`speckit-specify` → `speckit-plan` → `speckit-tasks` → `speckit-implement`). Content edits do not.
-- `just check-strict` must pass before committing changes to `docs/`, `mkdocs.yml` or `main.py`.
+**Changes to tooling, CI, deployment or site structure** go through OpenSpec
+(`/opsx:propose` → review → `/opsx:apply` → `/opsx:archive`). **Content edits do not** — just follow [CONTENT.md](CONTENT.md).
+
+**Always run** `just check-strict` before committing changes to `docs/`, `mkdocs.yml` or `main.py`.
 
 ## Skills
 

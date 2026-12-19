@@ -1,0 +1,52 @@
+schema: spec-driven
+
+context: |
+  ## nik-kh Knowledge Hub
+
+  **Non-negotiable principles** (see CONSTITUTION.md):
+  - Portable plain-Markdown content: relative links, no wikilinks
+  - Strict build always green: `zensical build --clean --strict` on every commit
+  - Private by default: Cloudflare Access protection required
+  - Reproducible minimal tooling: uv + just, no unnecessary dependencies
+  - Process proportional to change: heavyweight specs for tooling/CI/deployment/structure only
+  - Every page has one Diátaxis type: tutorial, how-to, reference, or explanation
+
+  **Tech stack**:
+  - Site generator: Zensical
+  - Python package manager: uv
+  - Task runner: just
+  - Deployment: Cloudflare Pages with Access protection
+  - MCP servers: ClickUp (personal tasks), Linear (company work)
+
+  **Content rules** (see CONTENT.md, guidelines/):
+  - Page linking: plain relative Markdown links only
+  - Diátaxis classification required (principle VI)
+  - Every rule file listed exactly once in CONTENT.md
+  - Rules readable outside the site generator
+
+  **Agent configuration**:
+  - Agents: Claude Code, Codex, Cursor, GitHub Copilot
+  - Skills: one source in .agents/skills/, symlinked for each tool
+  - MCP servers: ClickUp for personal, Linear for company (never mixed)
+  - Setup: see DEVELOPMENT.md § OpenSpec and AI Agents Setup
+
+rules:
+  proposal:
+    - State what's out of scope
+    - Check constitution compliance (see CONSTITUTION.md)
+  spec:
+    - Use RFC 2119 keywords (MUST, SHOULD, MAY)
+    - Include concrete scenarios as testable examples
+  tasks:
+    - Each task should fit in 1–3 hours
+    - Checks must be runnable: scripts, commands, or manual tests
+
+operations:
+  apply:
+    guidance:
+      - Run `just check-strict` after edits to docs/, mkdocs.yml, main.py
+      - If build fails, commit fix in the same change
+  archive:
+    guidance:
+      - Verify `just check-strict` passes before archiving
+      - Confirm all tasks checked and all decisions finalized
