@@ -5,9 +5,11 @@ abstract: Why write specs, when to use them, and how they fit into collaborative
 
 ## Why Specs?
 
-Building software often starts with "here's the code I wrote." If the code is wrong—or the problem was misunderstood—you've already sunk time and effort. By the time others review it, the design is locked in.
+In vibe coding, you give an AI coding agent a short prompt, see what it builds, and steer it with follow-up prompts. That quick feedback loop helps when you're exploring a prototype. As the work grows, each correction can displace an earlier assumption. For example, asking the agent to accept a new preference value could inadvertently change how it handles invalid values if that behavior was only discussed in passing.
 
-Spec-driven development flips this: **decide what to build first, then build it.** The spec becomes a contract: "here's what success looks like, here's how we'll test it, here are the tradeoffs I considered." Only after agreement do you code.
+Spec-driven development gives the team and the agent a shared record of what the change should achieve. Reviewing the spec before implementation gives people a chance to question assumptions about scope, expected behavior, and what counts as success. Reviewing the design and tasks exposes technical tradeoffs and makes it clear how the team will verify the result.
+
+The spec stays useful as the work evolves. If a conversation changes a requirement, the team can record the decision in the spec and carry it into later implementation and review. Acceptance criteria give reviewers a way to check both the new behavior and earlier requirements that still apply. [Hari Krishnan, *Vibe Coding vs Spec-Driven Development*](https://intent-driven.dev/blog/2025/12/15/vibe-coding-vs-spec-driven-development/)
 
 ## What's in a Spec?
 
