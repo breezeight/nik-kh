@@ -6,13 +6,21 @@ This documentation site is built with [Zensical](https://zensical.org/), the suc
 
 - Python 3.12+
 - uv
-- just (optional, for convenience commands)
+- just
+- Node.js 22.20.0 or newer with npm
+- The local `ad-internal-docs-cli` checkout at the path declared in [pyproject.toml](pyproject.toml)
 
 ## Setup
 
 ```bash
-just install   # uv sync + enable the git hooks
+just install
+uv run zensical --version
+./node_modules/.bin/openspec --version
 ```
+
+`just install` installs Zensical through `uv sync`, installs OpenSpec 2.4.1 from `package-lock.json`, and enables the Git hooks for this checkout.
+
+If your shell uses `direnv`, run `direnv allow` once from the repo root. That lets you run `openspec` directly inside the checkout. `direnv` restores your previous `PATH` when you leave.
 
 ## Running the Site
 
@@ -47,7 +55,7 @@ The root `justfile` imports `justfile.zensical`, which holds the site recipes. R
 
 | Command | What it does |
 |---------|--------------|
-| `just install` | Install Python dependencies (`uv sync`) and enable the git hooks |
+| `just install` | Install Zensical and the locked OpenSpec CLI, then enable the Git hooks |
 | `just install-hooks` | Enable the git hooks only |
 | `just serve [port]` | Start the development server |
 | `just serve-external` | Start the server on all interfaces |
@@ -65,6 +73,7 @@ The root `justfile` imports `justfile.zensical`, which holds the site recipes. R
 - **`.mkdocsignore`** — legacy files excluded from the build.
 - **`.cache/`** — Zensical build cache (git-ignored).
 - **`pyproject.toml`** / **`uv.lock`** — Python dependencies.
+- **`package.json`** / **`package-lock.json`** — repository-local OpenSpec CLI and its locked dependencies.
 
 Plugins configured in `mkdocs.yml`, all implemented natively by Zensical:
 
@@ -176,21 +185,23 @@ The list of servers and their purpose is in the MCP table in [AGENTS.md](AGENTS.
 
 Use **OpenSpec** for changes to tooling, CI/CD, deployment, site structure, or architecture. Follow [CONTENT.md](CONTENT.md) for ordinary content edits. See [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) for complete guides.
 
+After `just install`, use `npm exec -- openspec` for OpenSpec CLI commands in this checkout, for example `npm exec -- openspec list`.
+
 ### Quick Start
 
 ```bash
 # Initialize OpenSpec (one-time, run once per machine)
-openspec init --tools claude,cursor
+npm exec -- openspec init --tools claude,cursor
 
 # Start a change
 /opsx:propose "add GitHub Actions security scanning"
-# (or use `openspec new change <name>` for manual creation)
+# (or use `npm exec -- openspec new change <name>` for manual creation)
 
 # Review artifacts, then implement
 /opsx:apply
 
 # When done and tests pass
-openspec archive add-security-scanning
+npm exec -- openspec archive add-security-scanning
 ```
 
 ### OpenSpec Directory Structure
@@ -251,7 +262,7 @@ See [OpenSpec Command Reference](docs/dev/ai/spec-driven-development/openspec-co
    ```
 5. **Archive**: Finalize and preserve decision
    ```bash
-   openspec archive add-new-linter
+   npm exec -- openspec archive add-new-linter
    git commit -m "..."
    git push
    ```
