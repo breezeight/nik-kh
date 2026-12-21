@@ -19,6 +19,15 @@ Read these before changing anything:
 
 **Always run** `just check-strict` before committing changes to `docs/`, `mkdocs.yml` or `main.py`.
 
+## Commit workflow
+
+**Every agent must ask for review before committing:**
+1. Show all changes with `git diff` or similar
+2. Ask for explicit approval
+3. Proceed with commit only after the user confirms
+
+Do not commit immediately after editing files — always review and ask first.
+
 ## Skills
 
 | Skill | Purpose | Uses |
