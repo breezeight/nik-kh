@@ -84,6 +84,12 @@ nav:
     - OpenAI: ai/openai_index.md
     - Cursor: dev/cursor_index.md
     - Prompt Engineering: dev/prompt-engineering.md
+    - Spec-Driven Development:
+      - Overview: dev/ai/spec-driven-development/index.md
+      - What Is Spec-Driven Development?: dev/ai/spec-driven-development/spec-driven-development-explanation.md
+      - OpenSpec Concepts: dev/ai/spec-driven-development/openspec-explanation.md
+      - OpenSpec How-To: dev/ai/spec-driven-development/openspec-howto.md
+      - OpenSpec Command Reference: dev/ai/spec-driven-development/openspec-command-reference.md
   - Programming Languages:
     - Language Comparison: dev/languages-concept-comparison.md
     - Go:

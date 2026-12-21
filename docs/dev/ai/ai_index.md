@@ -29,11 +29,7 @@ Learn more here: [aiad-vs-vibe-coding.md](aiad-vs-vibe-coding.md)
 
 ## Spec-Driven Development
 
-- [What is Spec-Driven Development?](spec-driven-development-explanation.md): Why write specs, when to use them, and how they fit into collaborative development
-
-- [OpenSpec Concepts](openspec-explanation.md): How OpenSpec organizes specs, changes, and archives
-- [OpenSpec How-To](openspec-howto.md): How to use OpenSpec in this repository
-- [OpenSpec Command Reference](openspec-command-reference.md): Commands, options, and examples
+- [Spec-Driven Development](spec-driven-development/index.md): Learn why to use specs and how to work with OpenSpec in this repository
 
 ## Local AI Models
 

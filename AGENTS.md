@@ -12,7 +12,7 @@ Read these before changing anything:
 | [CONSTITUTION.md](CONSTITUTION.md) | Non-negotiable principles. Wins over everything else |
 | [CONTENT.md](CONTENT.md) | Index of the content rules in [guidelines/](guidelines/). Read the rules that apply before writing or editing a page in `docs/` |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Tooling, build, checks, deployment, agent setup |
-| [docs/spec-driven-development/](docs/spec-driven-development/) | OpenSpec workflow for tooling, CI, and deployment changes |
+| [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) | OpenSpec workflow for tooling, CI, and deployment changes |
 
 **Changes to tooling, CI, deployment or site structure** go through OpenSpec
 (`/opsx:propose` → review → `/opsx:apply` → `/opsx:archive`). **Content edits do not** — just follow [CONTENT.md](CONTENT.md).

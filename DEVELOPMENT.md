@@ -105,8 +105,8 @@ Tagged pages are listed on the [Tags](docs/tags.md) page.
 .
 ├── docs/                 # Documentation source (Markdown)
 │   ├── dev/              # Technical notes, grouped by topic (aws/, kubernetes/, nix/, ...)
+│   │   └── ai/spec-driven-development/ # Guides to spec-driven development and OpenSpec
 │   ├── nicola-routines/  # Personal routines system
-│   ├── spec-driven-development/ # Guides to spec-driven development and OpenSpec
 │   ├── images/           # Images
 │   ├── stylesheets/      # extra.css
 │   ├── index.md          # Home page
@@ -174,7 +174,7 @@ The list of servers and their purpose is in the MCP table in [AGENTS.md](AGENTS.
 
 ## OpenSpec: Spec-Driven Development
 
-This project uses **OpenSpec** for all changes to tooling, CI/CD, deployment, and architecture. See [docs/spec-driven-development/](docs/spec-driven-development/) for complete guides.
+Use **OpenSpec** for changes to tooling, CI/CD, deployment, site structure, or architecture. Follow [CONTENT.md](CONTENT.md) for ordinary content edits. See [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) for complete guides.
 
 ### Quick Start
 
@@ -231,7 +231,7 @@ openspec/
 | `openspec config` | View/edit project configuration |
 | `openspec doctor` | Health check |
 
-See [OpenSpec Command Reference](docs/dev/ai/openspec-command-reference.md) for complete reference.
+See [OpenSpec Command Reference](docs/dev/ai/spec-driven-development/openspec-command-reference.md) for complete reference.
 
 ### Workflow
 

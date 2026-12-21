@@ -10,7 +10,7 @@ Cloudflare Access, at <https://nik-kh.pages.dev>.
 | Run the site locally | `just install && just serve`, then open <http://localhost:8000>. Details in [DEVELOPMENT.md](DEVELOPMENT.md) |
 | Write or edit a page | [CONTENT.md](CONTENT.md): the content rules (Diátaxis, structure, linking) |
 | Work with an AI agent (Claude Code, Codex, Cursor, etc.) | [AGENTS.md](AGENTS.md): agent instructions, skills, MCP servers to connect |
-| Change tooling, CI or deployment | [docs/spec-driven-development/](docs/spec-driven-development/) for overview, then use OpenSpec (`/opsx:propose`) |
+| Change tooling, CI or deployment | [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) for overview, then use OpenSpec (`/opsx:propose`) |
 | Deploy | Push to `main`: GitHub Actions builds and deploys. See [DEVELOPMENT.md § Deployment](DEVELOPMENT.md#deployment) |
 
 ## What's where
@@ -18,7 +18,7 @@ Cloudflare Access, at <https://nik-kh.pages.dev>.
 | Path | Contents |
 |---|---|
 | [docs/](docs/) | The site content; [docs/index.md](docs/index.md) is the home page |
-| [docs/spec-driven-development/](docs/spec-driven-development/) | Spec-driven development workflow and OpenSpec guides |
+| [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) | Spec-driven development workflow and OpenSpec guides |
 | [mkdocs.yml](mkdocs.yml) | Site configuration and navigation (read by Zensical) |
 | [main.py](main.py) | Macros available in pages (`github_code_ref`) |
 | [justfile](justfile) | Commands: `serve`, `build`, `check-strict`, `deploy`, … |
