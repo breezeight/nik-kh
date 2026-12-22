@@ -50,3 +50,4 @@ operations:
     guidance:
       - Verify `just check-strict` passes before archiving
       - Confirm all tasks checked and all decisions finalized
+skillsScope: project
