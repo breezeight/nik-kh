@@ -10,7 +10,7 @@ Cloudflare Access, at <https://nik-kh.pages.dev>.
 | Run the site locally | `just install && just serve`, then open <http://localhost:8000>. Details in [DEVELOPMENT.md](DEVELOPMENT.md) |
 | Write or edit a page | [CONTENT.md](CONTENT.md): the content rules (Diátaxis, structure, linking) |
 | Work with an AI agent (Claude Code, Codex, Cursor, etc.) | [AGENTS.md](AGENTS.md): agent instructions, skills, MCP servers to connect |
-| Change tooling, CI or deployment | [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) for overview, then use OpenSpec (`/opsx:propose`) |
+| Change tooling, CI or deployment | [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) for an overview, then use the [openspec-propose skill](.agents/skills/openspec-propose/SKILL.md) |
 | Deploy | Push to `main`: GitHub Actions builds and deploys. See [DEVELOPMENT.md § Deployment](DEVELOPMENT.md#deployment) |
 
 ## What's where

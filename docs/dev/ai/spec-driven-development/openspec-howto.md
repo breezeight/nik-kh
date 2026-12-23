@@ -5,36 +5,24 @@ abstract: Step-by-step guide to creating, refining, implementing, and archiving 
 
 ## Setup (One-Time)
 
-If you haven't set up OpenSpec on this machine:
+From the repository root, install the locked OpenSpec CLI.
 
 ```bash
-cd /path/to/this/repo
-openspec init --tools claude,cursor
-# or add more tools: --tools claude,cursor,github-copilot
+just install
 ```
 
-This creates:
-- `openspec/specs/` — existing behavior
-- `openspec/changes/` — your changes
-- `openspec/config.yaml` — project configuration
-- `.claude/skills/opsx-*` — Claude Code skills
-- Equivalent skills for Cursor and other tools
+The checkout includes skills in `.agents/skills/`, with relative links in `.claude/skills/` for Claude Code. Cursor and Codex read the shared skills directly. If `openspec` is outside your shell's `PATH`, run the terminal commands below with `npm exec -- openspec`.
 
 ## Workflow: Propose → Apply → Archive
 
 ### Step 1: Propose a Change
 
-**Using AI (Claude Code or Cursor):**
+**Using an agent**
 
-In any agent, type a skill command:
+Send the proposal request in your agent chat.
 
-```
-/opsx:propose
-```
-
-The agent will ask you to describe what you want to build. For example:
-
-> "Add GitHub Actions workflow for running security scans on every push to main"
+- **Claude Code or Cursor** `/openspec-propose Add GitHub Actions security scanning`
+- **Codex** `$openspec-propose Add GitHub Actions security scanning`
 
 The agent will draft:
 - **proposal.md** — Intent, scope, approach
@@ -66,11 +54,9 @@ The agent creates all artifacts in `openspec/changes/add-security-scanning/`. Re
 
 When you're satisfied with the plan:
 
-**Using AI (Claude Code or Cursor):**
+**Using an agent**
 
-```
-/opsx:apply
-```
+Use the `openspec-apply-change` skill in your agent chat.
 
 The agent will:
 1. Work through each task
@@ -80,7 +66,7 @@ The agent will:
 
 **During implementation:**
 - If the design changes, update `design.md`
-- Use `/opsx:update` to revise any artifact mid-implementation
+- Use `openspec-update-change` to revise planning artifacts during implementation
 - The spec can iterate; it's not locked
 
 **Manually:**
@@ -116,17 +102,11 @@ openspec status --change add-security-scanning
 - Tests pass
 - Code follows project conventions
 
-**Update the spec if you found issues:**
-
-```
-/opsx:update
-```
-
-Revise design or specs to reflect what you actually built.
+If the design or requirements changed during implementation, use `openspec-update-change` to revise the planning artifacts.
 
 ### Step 5: Archive the Change
 
-When implementation is complete, all tasks checked, and tests pass:
+When implementation is complete, all tasks are checked off, and tests pass, use the `openspec-archive-change` skill in your agent chat. To archive from the terminal, run the following command.
 
 ```bash
 openspec archive add-security-scanning
@@ -158,63 +138,23 @@ git push
 
 You want to add a new `just` recipe for a common task.
 
-```bash
-# Propose
-/opsx:propose
-# > "Add 'just lint-python' recipe for linting Python code"
-
-# Review the proposal, design, and specs
-# Adjust if needed
-
-# Apply
-/opsx:apply
-
-# Check it works
-just lint-python --help
-
-# Archive
-openspec archive add-lint-recipe
-```
+1. Use `openspec-propose` with “Add a `just lint-python` recipe for linting Python code.”
+2. Review the proposal, design, and specs, then use `openspec-apply-change`.
+3. Check that `just lint-python --help` works, then use `openspec-archive-change`.
 
 ### Example 2: Complex Deployment Change
 
 You want to change CI/CD strategy.
 
-```bash
-# Propose - describe the goal
-/opsx:propose
-# > "Migrate GitHub Actions from setup-python to uv, reducing CI time"
-
-# Review artifacts carefully
-# - Design: explain why uv is faster, what changes
-# - Specs: include edge cases (Python 3.9 vs 3.12, Windows CI, etc.)
-# - Tasks: break into smaller pieces (update workflow file, test locally, verify CI)
-
-# Apply iteratively
-/opsx:apply
-
-# If design changes, update
-/opsx:update
-
-# After tasks are done and CI is green
-# Archive
-openspec archive migrate-ci-to-uv
-```
+1. Use `openspec-propose` with “Migrate GitHub Actions from `setup-python` to `uv` to reduce CI time.”
+2. Review the design for the expected speedup, the specs for Python version and platform coverage, and the tasks for local and CI checks.
+3. Use `openspec-apply-change`. If the design changes, use `openspec-update-change` to revise the plan.
+4. Once tasks are complete and CI passes, use `openspec-archive-change`.
 
 ### Example 3: Incremental Development
 
-You're not sure yet, or the work is complex:
-
-```bash
-# Explore (think it through)
-/opsx:explore
-# > "What if we split the site generator workflow into separate steps?"
-# Agent helps you think through the idea
-
-# Then propose when you're ready
-/opsx:propose
-# > "Split Zensical build into check, build, deploy steps"
-```
+1. Use `openspec-explore` with “What if we split the site generator workflow into separate steps?”
+2. When you're ready, use `openspec-propose` with “Split the Zensical workflow into check, build, and deploy steps.”
 
 ## Viewing and Finding Changes
 
@@ -247,7 +187,7 @@ No, archived changes are read-only history. If you need to change something afte
 
 **"I changed my mind mid-implementation. What do I do?"**
 
-Update the design artifact with `/opsx:update`, then continue implementation. If you want to abandon the change:
+Use `openspec-update-change` to revise the design, then continue implementation. If you want to abandon the change:
 
 ```bash
 # Just delete the folder (not archived yet)

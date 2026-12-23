@@ -61,7 +61,7 @@ as possible.
 ### V. Process Proportional to Change
 
 - Changes to tooling, build, CI, deployment or site structure SHOULD go through the OpenSpec
-  workflow (`/opsx:propose` → review → `/opsx:apply` → `/opsx:archive`).
+  workflow (`openspec-propose` → review → `openspec-apply-change` → `openspec-archive-change`).
 - Writing or editing content pages does NOT require a spec; Principles I and II still apply.
 - Every change MUST be the simplest one that meets its goal; complexity MUST be justified in
   the proposal.
@@ -111,4 +111,4 @@ narrative, and narrative free of exhaustive detail.
 - Specs and proposals MUST check compliance with these principles; deviations MUST be recorded
   with a justification.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-19 | **Migrated to OpenSpec**: 2026-12-19
+**Version**: 1.2.1 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-23 | **Migrated to OpenSpec**: 2026-12-19
