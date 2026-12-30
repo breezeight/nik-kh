@@ -6,13 +6,21 @@ This documentation site is built with [Zensical](https://zensical.org/), the suc
 
 - Python 3.12+
 - uv
-- just (optional, for convenience commands)
+- just
+- Node.js 22.20.0 or newer with npm
+- The local `ad-internal-docs-cli` checkout at the path declared in [pyproject.toml](pyproject.toml)
 
 ## Setup
 
 ```bash
-just install   # uv sync + enable the git hooks
+just install
+uv run zensical --version
+./node_modules/.bin/openspec --version
 ```
+
+`just install` installs Zensical through `uv sync`, installs OpenSpec 2.4.1 from `package-lock.json`, and enables the Git hooks for this checkout.
+
+If your shell uses `direnv`, run `direnv allow` once from the repo root. That lets you run `openspec` directly inside the checkout. `direnv` restores your previous `PATH` when you leave.
 
 ## Running the Site
 
@@ -47,7 +55,7 @@ The root `justfile` imports `justfile.zensical`, which holds the site recipes. R
 
 | Command | What it does |
 |---------|--------------|
-| `just install` | Install Python dependencies (`uv sync`) and enable the git hooks |
+| `just install` | Install Zensical and the locked OpenSpec CLI, then enable the Git hooks |
 | `just install-hooks` | Enable the git hooks only |
 | `just serve [port]` | Start the development server |
 | `just serve-external` | Start the server on all interfaces |
@@ -65,6 +73,7 @@ The root `justfile` imports `justfile.zensical`, which holds the site recipes. R
 - **`.mkdocsignore`** — legacy files excluded from the build.
 - **`.cache/`** — Zensical build cache (git-ignored).
 - **`pyproject.toml`** / **`uv.lock`** — Python dependencies.
+- **`package.json`** / **`package-lock.json`** — repository-local OpenSpec CLI and its locked dependencies.
 
 Plugins configured in `mkdocs.yml`, all implemented natively by Zensical:
 
@@ -105,17 +114,17 @@ Tagged pages are listed on the [Tags](docs/tags.md) page.
 .
 ├── docs/                 # Documentation source (Markdown)
 │   ├── dev/              # Technical notes, grouped by topic (aws/, kubernetes/, nix/, ...)
+│   │   └── ai/spec-driven-development/ # Guides to spec-driven development and OpenSpec
 │   ├── nicola-routines/  # Personal routines system
 │   ├── images/           # Images
 │   ├── stylesheets/      # extra.css
 │   ├── index.md          # Home page
 │   └── tags.md           # Tags index
 ├── guidelines/           # Content and site rules for humans and agents (index: CONTENT.md)
-├── .cursor/rules/        # Cursor pointer rules (front matter + @guidelines/...)
 ├── .agents/skills/       # Agent skills: source (Codex reads it directly)
-├── .claude/skills/       # Claude Code skills (symlinks to .agents/skills, plus speckit-*)
-├── .specify/             # Spec Kit: constitution, templates, scripts
-├── specs/                # Spec Kit feature specs, plans, tasks
+├── .claude/skills/       # Claude Code skills (symlinks to .agents/skills)
+├── openspec/             # Spec-driven development: specs, changes, archive, config
+├── CONSTITUTION.md       # Non-negotiable project principles
 ├── main.py               # Macros (github_code_ref)
 ├── mkdocs.yml            # Site configuration (read by Zensical)
 ├── justfile              # Entry point, imports justfile.zensical
@@ -137,7 +146,8 @@ Follow the content guidelines listed in [CONTENT.md](CONTENT.md). In short:
 ## AI Agents Setup
 
 Agent instructions live in [AGENTS.md](AGENTS.md): what each agent must read, where the skills are,
-and which MCP servers to connect. This section explains how to set them up.
+and which MCP servers to connect. Cursor follows the same entry point and uses
+[CONTENT.md](CONTENT.md) to find applicable content and site guidelines.
 
 ### Connect the MCP servers
 
@@ -155,15 +165,94 @@ The list of servers and their purpose is in the MCP table in [AGENTS.md](AGENTS.
 
 ### Skills
 
-- Project skills have **one source**: `.agents/skills/<name>/SKILL.md`, which Codex reads.
+**Project Skills (non-OpenSpec):**
+
+- Have **one source**: `.agents/skills/<name>/SKILL.md`, which Codex reads directly.
 - Claude Code reads `.claude/skills/`, where each project skill is a relative symlink:
   ```bash
   ln -s ../../.agents/skills/<name> .claude/skills/<name>
   ```
-- `speckit-*` skills are installed by Spec Kit as separate copies in both folders. Do not edit them
-  by hand; update them with the Specify CLI.
 - To add a skill: create `.agents/skills/<name>/SKILL.md` (front matter `name` and `description`,
   then the instructions, in English), add the symlink, and list it in [AGENTS.md](AGENTS.md#skills).
+
+**OpenSpec Skills:**
+
+- The checkout includes the generated skills in `.agents/skills/`. Codex and Cursor read them directly. Claude Code uses the relative links in `.claude/skills/`.
+- Run `npm exec -- openspec update` after a CLI upgrade to refresh the built-in skills.
+
+## OpenSpec: Spec-Driven Development
+
+Use **OpenSpec** for changes to tooling, CI/CD, deployment, site structure, or architecture. Follow [CONTENT.md](CONTENT.md) for ordinary content edits. See [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) for complete guides.
+
+After `just install`, use `npm exec -- openspec` for OpenSpec CLI commands in this checkout, for example `npm exec -- openspec list`.
+
+### Quick Start
+
+In Claude Code or Cursor, enter `/openspec-propose add GitHub Actions security scanning` in the agent chat. In Codex, enter `$openspec-propose add GitHub Actions security scanning`.
+
+Review the planning artifacts, then use `openspec-apply-change`. Once checks pass, use `openspec-archive-change` to finalize the change.
+
+To configure another agent for this checkout, run `npm exec -- openspec init --scope project --tools claude,codex,cursor` with the tool IDs you want to enable.
+
+### OpenSpec Directory Structure
+
+```
+openspec/
+├── specs/                     # Source of truth: current system behavior
+│   ├── agent-setup/
+│   │   └── spec.md
+│   ├── content-skill/
+│   │   └── spec.md
+│   └── learning-task-skill/
+│       └── spec.md
+│
+├── changes/                   # Proposed modifications (work in progress)
+│   ├── <change-name>/
+│   │   ├── proposal.md
+│   │   ├── design.md
+│   │   ├── specs/            # Delta specs (what changes)
+│   │   └── tasks.md
+│   │
+│   └── archive/              # Finished changes (preserved for history)
+│       └── YYYY-MM-DD-<change-name>/
+│
+└── config.yaml              # Project configuration (context, rules, guidance)
+```
+
+### Commands and Skills
+
+| Command or skill | Purpose |
+|---|---|
+| `openspec init` | Initialize for this project (one-time) |
+| `openspec list` | Show specs and changes |
+| `openspec show <name>` | Display a spec or change |
+| `openspec-propose` | Draft the planning artifacts for a change |
+| `openspec-apply-change` | Implement the change and check off tasks |
+| `openspec-archive-change` | Merge delta specs and archive the change |
+| `openspec config` | View/edit project configuration |
+| `openspec doctor` | Health check |
+
+See [OpenSpec Command Reference](docs/dev/ai/spec-driven-development/openspec-command-reference.md) for complete reference.
+
+### Workflow
+
+1. **Propose** with `openspec-propose`. Describe what you want to build, for example, “Add a new Python linter.” Use `npm exec -- openspec new change <name>` to create a change manually.
+2. **Review**: Check proposal, design, specs, tasks; adjust if needed
+3. **Apply** with `openspec-apply-change` to implement the tasks.
+4. **Verify**: Run checks
+   ```bash
+   just check-strict              # For documentation
+   npm test && npm run lint       # For code
+   ```
+5. **Archive** with `openspec-archive-change`, or run `npm exec -- openspec archive add-new-linter`. Follow the [commit workflow](AGENTS.md#commit-workflow) before committing and pushing.
+
+### Key Principles
+
+- **Delta specs**: Only describe what changes, not full rewrites
+- **Markdown-based**: Specs are plain Markdown files in Git
+- **Always editable**: Any artifact can be revised mid-implementation
+- **History preserved**: Archived changes include full reasoning
+- **Multiple tools**: Skills work in Claude Code, Cursor, Codex, GitHub Copilot, etc.
 
 ## Deployment
 

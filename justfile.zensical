@@ -2,9 +2,10 @@
 # Commands for building and serving the documentation site.
 # Zensical reads mkdocs.yml directly.
 
-# Install dependencies and enable the git hooks
+# Install Zensical and OpenSpec and enable the git hooks
 install:
     uv sync
+    npm ci --include=dev
     git config core.hooksPath .githooks
 
 # Enable the git hooks in .githooks/ (pre-commit: strict site build)

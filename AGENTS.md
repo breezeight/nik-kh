@@ -1,7 +1,7 @@
 # Agent Instructions
 
 These instructions apply to every coding agent working in this repository (Claude Code, Codex,
-Cursor).
+Cursor, GitHub Copilot, and others).
 
 ## Project guidance
 
@@ -9,25 +9,36 @@ Read these before changing anything:
 
 | File | What it governs |
 |---|---|
-| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Non-negotiable principles. Wins over everything else |
+| [CONSTITUTION.md](CONSTITUTION.md) | Non-negotiable principles. Wins over everything else |
 | [CONTENT.md](CONTENT.md) | Index of the content rules in [guidelines/](guidelines/). Read the rules that apply before writing or editing a page in `docs/` |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Tooling, build, checks, deployment, agent setup |
+| [Spec-Driven Development](docs/dev/ai/spec-driven-development/index.md) | OpenSpec workflow for tooling, CI, and deployment changes |
 
-- Changes to tooling, CI, deployment or site structure go through Spec Kit
-  (`speckit-specify` → `speckit-plan` → `speckit-tasks` → `speckit-implement`). Content edits do not.
-- `just check-strict` must pass before committing changes to `docs/`, `mkdocs.yml` or `main.py`.
+**Changes to tooling, CI, deployment or site structure** go through OpenSpec
+(`openspec-propose` → review → `openspec-apply-change` → `openspec-archive-change`).
+For content edits, follow [CONTENT.md](CONTENT.md).
+
+**Always run** `just check-strict` before committing changes to `docs/`, `mkdocs.yml` or `main.py`.
+
+## Commit workflow
+
+**Every agent must ask for review before committing:**
+1. Show all changes with `git diff` or similar
+2. Ask for explicit approval
+3. Proceed with commit only after the user confirms
+
+Do not commit immediately after editing files — always review and ask first.
 
 ## Skills
 
 | Skill | Purpose | Uses |
 |---|---|---|
 | `clickup-learning-task` | Create or update personal learning tasks in ClickUp list "Nicola Learning" | ClickUp |
-| `speckit-*` | Spec-driven development workflow (constitution, specify, plan, tasks, implement, …) | — |
+| [`openspec`](.agents/skills/openspec/SKILL.md) | Select the OpenSpec skill for the requested workflow | OpenSpec CLI |
 
 - Source of project skills: `.agents/skills/<name>/SKILL.md` (read by Codex).
 - Claude Code reads `.claude/skills/`, where project skills are symlinks to `.agents/skills/`.
-- `speckit-*` skills are installed and updated by Spec Kit, separately in both folders; do not edit
-  them by hand.
+- `openspec init --scope project` installs the OpenSpec skills. `openspec update` refreshes them.
 
 ## MCP servers
 

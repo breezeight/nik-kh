@@ -27,6 +27,10 @@ As of jan 2026, there are two distinct approaches to using artificial intelligen
 
 Learn more here: [aiad-vs-vibe-coding.md](aiad-vs-vibe-coding.md)
 
+## Spec-Driven Development
+
+- [Spec-Driven Development](spec-driven-development/index.md): Learn why to use specs and how to work with OpenSpec in this repository
+
 ## Local AI Models
 
 Learn how to run AI models locally for privacy, cost control, and offline access. Covers hardware considerations (laptop vs server), OS limitations, and practical solutions like Ollama and LocalAI.
